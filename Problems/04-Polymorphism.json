@@ -1,0 +1,343 @@
+[
+  {
+    "id": "poly-001",
+    "title": "Interface Implementation",
+    "description": "Create an IShape interface with GetArea() method. Implement it in Circle and Rectangle classes.",
+    "category": "Polymorphism",
+    "difficulty": 1,
+    "starterCode": "// Create IShape interface with double GetArea()\n// Create Circle : IShape with Radius property\n// Create Rectangle : IShape with Width and Height\n",
+    "solution": "public interface IShape\n{\n    double GetArea();\n}\n\npublic class Circle : IShape\n{\n    public double Radius { get; }\n    public Circle(double radius) => Radius = radius;\n    public double GetArea() => Math.PI * Radius * Radius;\n}\n\npublic class Rectangle : IShape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public double GetArea() => Width * Height;\n}",
+    "hints": [
+      "Interfaces define a contract",
+      "Classes implementing interfaces must provide all methods"
+    ],
+    "structureTests": [
+      {
+        "name": "IShape interface exists",
+        "type": "ClassExists",
+        "targetType": "IShape",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Circle implements IShape",
+        "type": "ImplementsInterface",
+        "targetType": "Circle",
+        "memberName": "IShape",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Polymorphic usage works",
+        "setupCode": "IShape[] shapes = { new Circle(5), new Rectangle(4, 5) };",
+        "assertCode": "Math.Abs(shapes[0].GetArea() - Math.PI * 25) < 0.001 && shapes[1].GetArea() == 20",
+        "expectedMessage": "Both shapes should calculate areas correctly"
+      }
+    ]
+  },
+  {
+    "id": "poly-001b",
+    "title": "Interface with Multiple Members",
+    "description": "Extend IShape with GetPerimeter() method and a Name property. Update implementations.",
+    "category": "Polymorphism",
+    "difficulty": 2,
+    "starterCode": "public interface IShape\n{\n    double GetArea();\n    // Add: double GetPerimeter()\n    // Add: string Name { get; }\n}\n\npublic class Circle : IShape\n{\n    public double Radius { get; }\n    public Circle(double radius) => Radius = radius;\n    public double GetArea() => Math.PI * Radius * Radius;\n    // Implement GetPerimeter (2πr) and Name\n}\n\npublic class Rectangle : IShape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public double GetArea() => Width * Height;\n    // Implement GetPerimeter (2(w+h)) and Name\n}",
+    "solution": "public interface IShape\n{\n    double GetArea();\n    double GetPerimeter();\n    string Name { get; }\n}\n\npublic class Circle : IShape\n{\n    public double Radius { get; }\n    public string Name => \"Circle\";\n    public Circle(double radius) => Radius = radius;\n    public double GetArea() => Math.PI * Radius * Radius;\n    public double GetPerimeter() => 2 * Math.PI * Radius;\n}\n\npublic class Rectangle : IShape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public string Name => \"Rectangle\";\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public double GetArea() => Width * Height;\n    public double GetPerimeter() => 2 * (Width + Height);\n}",
+    "hints": [
+      "Interfaces can have properties too",
+      "Every member must be implemented"
+    ],
+    "structureTests": [
+      {
+        "name": "IShape has GetPerimeter",
+        "type": "MethodExists",
+        "targetType": "IShape",
+        "memberName": "GetPerimeter",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "All interface members work",
+        "setupCode": "IShape circle = new Circle(5);",
+        "assertCode": "circle.Name == \"Circle\" && Math.Abs(circle.GetPerimeter() - 2 * Math.PI * 5) < 0.001",
+        "expectedMessage": "All members should be implemented"
+      }
+    ]
+  },
+  {
+    "id": "poly-002",
+    "title": "Multiple Interfaces",
+    "description": "Create IPrintable and ISavable interfaces. Create a Document class that implements both.",
+    "category": "Polymorphism",
+    "difficulty": 2,
+    "starterCode": "// Create IPrintable with string Print()\n// Create ISavable with void Save(string path)\n// Create Document : IPrintable, ISavable with Content property\n",
+    "solution": "public interface IPrintable\n{\n    string Print();\n}\n\npublic interface ISavable\n{\n    void Save(string path);\n}\n\npublic class Document : IPrintable, ISavable\n{\n    public string Content { get; set; } = \"\";\n    private string? _lastSavePath;\n\n    public string Print() => $\"Document: {Content}\";\n\n    public void Save(string path)\n    {\n        _lastSavePath = path;\n        // In real code, would write to file\n    }\n}",
+    "hints": [
+      "Separate interfaces with commas",
+      "Must implement all methods from all interfaces"
+    ],
+    "structureTests": [
+      {
+        "name": "Document implements IPrintable",
+        "type": "ImplementsInterface",
+        "targetType": "Document",
+        "memberName": "IPrintable",
+        "assertions": {}
+      },
+      {
+        "name": "Document implements ISavable",
+        "type": "ImplementsInterface",
+        "targetType": "Document",
+        "memberName": "ISavable",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Both interfaces work",
+        "setupCode": "var doc = new Document { Content = \"Hello\" }; IPrintable printable = doc; ISavable savable = doc;",
+        "assertCode": "printable.Print().Contains(\"Hello\")",
+        "expectedMessage": "Should work through both interfaces"
+      }
+    ]
+  },
+  {
+    "id": "poly-002b",
+    "title": "Interface Inheritance",
+    "description": "Create IVersionedDocument that extends ISavable with a Version property and GetHistory() method.",
+    "category": "Polymorphism",
+    "difficulty": 3,
+    "starterCode": "public interface ISavable\n{\n    void Save(string path);\n}\n\n// Create IVersionedDocument : ISavable with:\n// - int Version { get; }\n// - IReadOnlyList<string> GetHistory()\n\n// Create VersionedDocument implementing IVersionedDocument\n// Save should increment version and track paths\n",
+    "solution": "public interface ISavable\n{\n    void Save(string path);\n}\n\npublic interface IVersionedDocument : ISavable\n{\n    int Version { get; }\n    IReadOnlyList<string> GetHistory();\n}\n\npublic class VersionedDocument : IVersionedDocument\n{\n    private readonly List<string> _history = new();\n    public int Version { get; private set; }\n\n    public void Save(string path)\n    {\n        Version++;\n        _history.Add($\"v{Version}: {path}\");\n    }\n\n    public IReadOnlyList<string> GetHistory() => _history;\n}",
+    "hints": [
+      "Interfaces can inherit from other interfaces",
+      "Implementing derived interface means implementing all parent methods too"
+    ],
+    "structureTests": [
+      {
+        "name": "VersionedDocument implements IVersionedDocument",
+        "type": "ImplementsInterface",
+        "targetType": "VersionedDocument",
+        "memberName": "IVersionedDocument",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Version increments on save",
+        "setupCode": "var doc = new VersionedDocument(); doc.Save(\"a.txt\"); doc.Save(\"b.txt\");",
+        "assertCode": "doc.Version == 2 && doc.GetHistory().Count == 2",
+        "expectedMessage": "Should track versions"
+      }
+    ]
+  },
+  {
+    "id": "poly-003",
+    "title": "Explicit Interface Implementation",
+    "description": "Create two interfaces with the same method name. Use explicit implementation to handle the conflict.",
+    "category": "Polymorphism",
+    "difficulty": 3,
+    "starterCode": "// Create IAmericanDateFormatter with string Format(DateTime date) - returns MM/dd/yyyy\n// Create IEuropeanDateFormatter with string Format(DateTime date) - returns dd/MM/yyyy\n// Create DateFormatter implementing both with explicit implementations\n",
+    "solution": "public interface IAmericanDateFormatter\n{\n    string Format(DateTime date);\n}\n\npublic interface IEuropeanDateFormatter\n{\n    string Format(DateTime date);\n}\n\npublic class DateFormatter : IAmericanDateFormatter, IEuropeanDateFormatter\n{\n    string IAmericanDateFormatter.Format(DateTime date)\n    {\n        return date.ToString(\"MM/dd/yyyy\");\n    }\n\n    string IEuropeanDateFormatter.Format(DateTime date)\n    {\n        return date.ToString(\"dd/MM/yyyy\");\n    }\n}",
+    "hints": [
+      "Explicit implementation: no access modifier, prefix with interface name",
+      "Must cast to interface to call explicit implementations"
+    ],
+    "structureTests": [
+      {
+        "name": "DateFormatter implements IAmericanDateFormatter",
+        "type": "ImplementsInterface",
+        "targetType": "DateFormatter",
+        "memberName": "IAmericanDateFormatter",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Different formats through different interfaces",
+        "setupCode": "var formatter = new DateFormatter(); var date = new DateTime(2024, 12, 25); IAmericanDateFormatter us = formatter; IEuropeanDateFormatter eu = formatter;",
+        "assertCode": "us.Format(date) == \"12/25/2024\" && eu.Format(date) == \"25/12/2024\"",
+        "expectedMessage": "Each interface should give its format"
+      }
+    ]
+  },
+  {
+    "id": "poly-003b",
+    "title": "Explicit with Default",
+    "description": "Add a public Format method that uses a configurable default, plus the explicit interface implementations.",
+    "category": "Polymorphism",
+    "difficulty": 3,
+    "starterCode": "public interface IAmericanDateFormatter { string Format(DateTime date); }\npublic interface IEuropeanDateFormatter { string Format(DateTime date); }\n\npublic class DateFormatter : IAmericanDateFormatter, IEuropeanDateFormatter\n{\n    // Add: bool UseEuropeanFormat property\n    // Add: public string Format(DateTime date) that picks based on property\n    // Keep explicit implementations for both interfaces\n\n    string IAmericanDateFormatter.Format(DateTime date) => date.ToString(\"MM/dd/yyyy\");\n    string IEuropeanDateFormatter.Format(DateTime date) => date.ToString(\"dd/MM/yyyy\");\n}",
+    "solution": "public interface IAmericanDateFormatter { string Format(DateTime date); }\npublic interface IEuropeanDateFormatter { string Format(DateTime date); }\n\npublic class DateFormatter : IAmericanDateFormatter, IEuropeanDateFormatter\n{\n    public bool UseEuropeanFormat { get; set; }\n\n    public string Format(DateTime date)\n    {\n        return UseEuropeanFormat\n            ? ((IEuropeanDateFormatter)this).Format(date)\n            : ((IAmericanDateFormatter)this).Format(date);\n    }\n\n    string IAmericanDateFormatter.Format(DateTime date) => date.ToString(\"MM/dd/yyyy\");\n    string IEuropeanDateFormatter.Format(DateTime date) => date.ToString(\"dd/MM/yyyy\");\n}",
+    "hints": [
+      "Cast 'this' to call explicit implementations",
+      "Public method provides convenient default"
+    ],
+    "structureTests": [
+      {
+        "name": "Format method exists",
+        "type": "MethodExists",
+        "targetType": "DateFormatter",
+        "memberName": "Format",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Public Format uses flag",
+        "setupCode": "var f = new DateFormatter(); var date = new DateTime(2024, 12, 25);",
+        "assertCode": "f.Format(date) == \"12/25/2024\" && (f.UseEuropeanFormat = true) == true && f.Format(date) == \"25/12/2024\"",
+        "expectedMessage": "Should switch based on flag"
+      }
+    ]
+  },
+  {
+    "id": "poly-004",
+    "title": "Polymorphic Collections",
+    "description": "Create a ShapeCollection that stores IShape items and can calculate total area.",
+    "category": "Polymorphism",
+    "difficulty": 2,
+    "starterCode": "public interface IShape { double GetArea(); }\npublic class Circle : IShape { public double Radius { get; } public Circle(double r) => Radius = r; public double GetArea() => Math.PI * Radius * Radius; }\npublic class Rectangle : IShape { public double Width { get; } public double Height { get; } public Rectangle(double w, double h) { Width = w; Height = h; } public double GetArea() => Width * Height; }\n\n// Create ShapeCollection with:\n// - void Add(IShape shape)\n// - double GetTotalArea()\n// - int Count property\n",
+    "solution": "public interface IShape { double GetArea(); }\npublic class Circle : IShape { public double Radius { get; } public Circle(double r) => Radius = r; public double GetArea() => Math.PI * Radius * Radius; }\npublic class Rectangle : IShape { public double Width { get; } public double Height { get; } public Rectangle(double w, double h) { Width = w; Height = h; } public double GetArea() => Width * Height; }\n\npublic class ShapeCollection\n{\n    private readonly List<IShape> _shapes = new();\n\n    public int Count => _shapes.Count;\n\n    public void Add(IShape shape) => _shapes.Add(shape);\n\n    public double GetTotalArea() => _shapes.Sum(s => s.GetArea());\n}",
+    "hints": [
+      "Store as List<IShape> to hold any shape type",
+      "LINQ Sum with lambda calculates total"
+    ],
+    "structureTests": [
+      {
+        "name": "ShapeCollection class exists",
+        "type": "ClassExists",
+        "targetType": "ShapeCollection",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "GetTotalArea exists",
+        "type": "MethodExists",
+        "targetType": "ShapeCollection",
+        "memberName": "GetTotalArea",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Total area calculated",
+        "setupCode": "var col = new ShapeCollection(); col.Add(new Rectangle(10, 10)); col.Add(new Rectangle(5, 5));",
+        "assertCode": "col.GetTotalArea() == 125",
+        "expectedMessage": "Should sum all areas"
+      }
+    ]
+  },
+  {
+    "id": "poly-004b",
+    "title": "Generic Constraints with Interfaces",
+    "description": "Create a generic Repository<T> where T must implement IEntity interface.",
+    "category": "Polymorphism",
+    "difficulty": 3,
+    "starterCode": "// Create IEntity interface with int Id { get; }\n// Create Repository<T> where T : IEntity with:\n// - void Add(T item)\n// - T? GetById(int id)\n// - IEnumerable<T> GetAll()\n\n// Create Product : IEntity for testing\n",
+    "solution": "public interface IEntity\n{\n    int Id { get; }\n}\n\npublic class Repository<T> where T : IEntity\n{\n    private readonly List<T> _items = new();\n\n    public void Add(T item) => _items.Add(item);\n\n    public T? GetById(int id) => _items.FirstOrDefault(x => x.Id == id);\n\n    public IEnumerable<T> GetAll() => _items;\n}\n\npublic class Product : IEntity\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n}",
+    "hints": [
+      "where T : IEntity constrains T to IEntity implementations",
+      "Inside Repository, you can use T.Id because constraint guarantees it"
+    ],
+    "structureTests": [
+      {
+        "name": "Repository class exists",
+        "type": "ClassExists",
+        "targetType": "Repository`1",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Repository with constraint works",
+        "setupCode": "var repo = new Repository<Product>(); repo.Add(new Product { Id = 1, Name = \"Widget\" });",
+        "assertCode": "repo.GetById(1)?.Name == \"Widget\"",
+        "expectedMessage": "Should find by Id using IEntity"
+      }
+    ]
+  },
+  {
+    "id": "poly-005",
+    "title": "Covariance and Contravariance",
+    "description": "Create IProducer<out T> and IConsumer<in T> interfaces demonstrating variance.",
+    "category": "Polymorphism",
+    "difficulty": 4,
+    "starterCode": "public class Animal { public virtual string Name => \"Animal\"; }\npublic class Dog : Animal { public override string Name => \"Dog\"; }\n\n// Create IProducer<out T> with T Produce()\n// Create IConsumer<in T> with void Consume(T item)\n\n// Create DogProducer : IProducer<Dog>\n// Create AnimalConsumer : IConsumer<Animal>\n",
+    "solution": "public class Animal { public virtual string Name => \"Animal\"; }\npublic class Dog : Animal { public override string Name => \"Dog\"; }\n\npublic interface IProducer<out T>\n{\n    T Produce();\n}\n\npublic interface IConsumer<in T>\n{\n    void Consume(T item);\n}\n\npublic class DogProducer : IProducer<Dog>\n{\n    public Dog Produce() => new Dog();\n}\n\npublic class AnimalConsumer : IConsumer<Animal>\n{\n    public string? LastConsumed { get; private set; }\n    public void Consume(Animal item) => LastConsumed = item.Name;\n}",
+    "hints": [
+      "'out' = covariance: IProducer<Dog> can be used as IProducer<Animal>",
+      "'in' = contravariance: IConsumer<Animal> can be used as IConsumer<Dog>"
+    ],
+    "structureTests": [
+      {
+        "name": "IProducer exists",
+        "type": "ClassExists",
+        "targetType": "IProducer`1",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "IConsumer exists",
+        "type": "ClassExists",
+        "targetType": "IConsumer`1",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Covariance works",
+        "setupCode": "IProducer<Dog> dogProducer = new DogProducer(); IProducer<Animal> animalProducer = dogProducer;",
+        "assertCode": "animalProducer.Produce().Name == \"Dog\"",
+        "expectedMessage": "Dog producer works as Animal producer"
+      },
+      {
+        "name": "Contravariance works",
+        "setupCode": "IConsumer<Animal> animalConsumer = new AnimalConsumer(); IConsumer<Dog> dogConsumer = animalConsumer; dogConsumer.Consume(new Dog());",
+        "assertCode": "((AnimalConsumer)animalConsumer).LastConsumed == \"Dog\"",
+        "expectedMessage": "Animal consumer works as Dog consumer"
+      }
+    ]
+  },
+  {
+    "id": "poly-005b",
+    "title": "Variance in Practice",
+    "description": "Create a Pipeline<TIn, TOut> that chains producers and consumers with proper variance.",
+    "category": "Polymorphism",
+    "difficulty": 4,
+    "starterCode": "public interface IProducer<out T> { T Produce(); }\npublic interface IConsumer<in T> { void Consume(T item); }\npublic interface ITransformer<in TIn, out TOut> { TOut Transform(TIn input); }\n\n// Create StringToIntTransformer : ITransformer<string, int> (parses string to int)\n// Create IntDoubler : ITransformer<int, int> (doubles the value)\n\n// Create Pipeline<TIn, TOut> that chains two transformers\n// Constructor takes ITransformer<TIn, TMid> and ITransformer<TMid, TOut>\n",
+    "solution": "public interface IProducer<out T> { T Produce(); }\npublic interface IConsumer<in T> { void Consume(T item); }\npublic interface ITransformer<in TIn, out TOut> { TOut Transform(TIn input); }\n\npublic class StringToIntTransformer : ITransformer<string, int>\n{\n    public int Transform(string input) => int.Parse(input);\n}\n\npublic class IntDoubler : ITransformer<int, int>\n{\n    public int Transform(int input) => input * 2;\n}\n\npublic class Pipeline<TIn, TMid, TOut> : ITransformer<TIn, TOut>\n{\n    private readonly ITransformer<TIn, TMid> _first;\n    private readonly ITransformer<TMid, TOut> _second;\n\n    public Pipeline(ITransformer<TIn, TMid> first, ITransformer<TMid, TOut> second)\n    {\n        _first = first;\n        _second = second;\n    }\n\n    public TOut Transform(TIn input)\n    {\n        var mid = _first.Transform(input);\n        return _second.Transform(mid);\n    }\n}",
+    "hints": [
+      "ITransformer is contravariant in input, covariant in output",
+      "Pipeline chains transformers together"
+    ],
+    "structureTests": [
+      {
+        "name": "StringToIntTransformer exists",
+        "type": "ClassExists",
+        "targetType": "StringToIntTransformer",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Pipeline class exists",
+        "type": "ClassExists",
+        "targetType": "Pipeline`3",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Pipeline chains correctly",
+        "setupCode": "var pipeline = new Pipeline<string, int, int>(new StringToIntTransformer(), new IntDoubler());",
+        "assertCode": "pipeline.Transform(\"21\") == 42",
+        "expectedMessage": "Should parse then double"
+      }
+    ]
+  }
+]

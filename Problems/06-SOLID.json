@@ -1,0 +1,380 @@
+[
+  {
+    "id": "solid-001",
+    "title": "Single Responsibility - Basic",
+    "description": "Refactor: Extract email sending from UserService into a separate EmailService class.",
+    "category": "SOLID",
+    "difficulty": 2,
+    "starterCode": "// BAD: UserService does too much\n// public class UserService {\n//     public void RegisterUser(string email) { /* saves user AND sends email */ }\n// }\n\n// Create separate classes:\n// - UserService with RegisterUser(string email, IEmailService emailService)\n// - IEmailService interface with SendWelcomeEmail(string email)\n// - EmailService : IEmailService\n",
+    "solution": "public interface IEmailService\n{\n    void SendWelcomeEmail(string email);\n}\n\npublic class EmailService : IEmailService\n{\n    public void SendWelcomeEmail(string email)\n    {\n        // Send email logic\n    }\n}\n\npublic class UserService\n{\n    public void RegisterUser(string email, IEmailService emailService)\n    {\n        // Save user to database\n        emailService.SendWelcomeEmail(email);\n    }\n}",
+    "hints": [
+      "SRP: A class should have only one reason to change",
+      "Extract the email logic into its own service"
+    ],
+    "structureTests": [
+      {
+        "name": "IEmailService exists",
+        "type": "ClassExists",
+        "targetType": "IEmailService",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "EmailService exists",
+        "type": "ClassExists",
+        "targetType": "EmailService",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "UserService exists",
+        "type": "ClassExists",
+        "targetType": "UserService",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Services are separate",
+        "setupCode": "",
+        "assertCode": "typeof(UserService).GetMethods().Any(m => m.Name == \"RegisterUser\") && typeof(IEmailService).GetMethods().Any(m => m.Name == \"SendWelcomeEmail\")",
+        "expectedMessage": "Each service should have focused responsibility"
+      }
+    ]
+  },
+  {
+    "id": "solid-001b",
+    "title": "Single Responsibility - Full Separation",
+    "description": "Split a Report class into ReportGenerator, ReportFormatter, and ReportSaver.",
+    "category": "SOLID",
+    "difficulty": 3,
+    "starterCode": "// Split responsibilities:\n// - IReportGenerator with Report Generate(string[] data)\n// - IReportFormatter with string Format(Report report)\n// - IReportSaver with void Save(string content, string path)\n\n// Create Report class with Title and Content properties\n// Create ReportService that uses all three via constructor injection\n",
+    "solution": "public class Report\n{\n    public string Title { get; set; } = \"\";\n    public string Content { get; set; } = \"\";\n}\n\npublic interface IReportGenerator\n{\n    Report Generate(string[] data);\n}\n\npublic interface IReportFormatter\n{\n    string Format(Report report);\n}\n\npublic interface IReportSaver\n{\n    void Save(string content, string path);\n}\n\npublic class ReportGenerator : IReportGenerator\n{\n    public Report Generate(string[] data) => new Report { Title = \"Report\", Content = string.Join(\"\\n\", data) };\n}\n\npublic class ReportFormatter : IReportFormatter\n{\n    public string Format(Report report) => $\"# {report.Title}\\n\\n{report.Content}\";\n}\n\npublic class ReportSaver : IReportSaver\n{\n    public void Save(string content, string path) { /* save to file */ }\n}\n\npublic class ReportService\n{\n    private readonly IReportGenerator _generator;\n    private readonly IReportFormatter _formatter;\n    private readonly IReportSaver _saver;\n\n    public ReportService(IReportGenerator generator, IReportFormatter formatter, IReportSaver saver)\n    {\n        _generator = generator;\n        _formatter = formatter;\n        _saver = saver;\n    }\n\n    public void CreateReport(string[] data, string path)\n    {\n        var report = _generator.Generate(data);\n        var formatted = _formatter.Format(report);\n        _saver.Save(formatted, path);\n    }\n}",
+    "hints": [
+      "Each interface has one job",
+      "ReportService orchestrates the workflow"
+    ],
+    "structureTests": [
+      {
+        "name": "IReportGenerator exists",
+        "type": "ClassExists",
+        "targetType": "IReportGenerator",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "ReportService exists",
+        "type": "ClassExists",
+        "targetType": "ReportService",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "All interfaces separate",
+        "setupCode": "",
+        "assertCode": "typeof(IReportGenerator).IsInterface && typeof(IReportFormatter).IsInterface && typeof(IReportSaver).IsInterface",
+        "expectedMessage": "Each responsibility should be an interface"
+      }
+    ]
+  },
+  {
+    "id": "solid-002",
+    "title": "Open/Closed Principle - Basic",
+    "description": "Create a shape area calculator that's open for extension. New shapes shouldn't require modifying the calculator.",
+    "category": "SOLID",
+    "difficulty": 2,
+    "starterCode": "// Create IShape with double GetArea()\n// Create Rectangle : IShape (Width, Height)\n// Create Circle : IShape (Radius)\n// Create AreaCalculator with double TotalArea(IEnumerable<IShape> shapes)\n",
+    "solution": "public interface IShape\n{\n    double GetArea();\n}\n\npublic class Rectangle : IShape\n{\n    public double Width { get; set; }\n    public double Height { get; set; }\n    public double GetArea() => Width * Height;\n}\n\npublic class Circle : IShape\n{\n    public double Radius { get; set; }\n    public double GetArea() => Math.PI * Radius * Radius;\n}\n\npublic class AreaCalculator\n{\n    public double TotalArea(IEnumerable<IShape> shapes)\n    {\n        return shapes.Sum(s => s.GetArea());\n    }\n}",
+    "hints": [
+      "OCP: Open for extension, closed for modification",
+      "Calculator works with any IShape without knowing concrete types"
+    ],
+    "structureTests": [
+      {
+        "name": "IShape exists",
+        "type": "ClassExists",
+        "targetType": "IShape",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "AreaCalculator exists",
+        "type": "ClassExists",
+        "targetType": "AreaCalculator",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Calculator sums all shapes",
+        "setupCode": "var shapes = new IShape[] { new Rectangle { Width = 2, Height = 3 }, new Circle { Radius = 1 } }; var calc = new AreaCalculator();",
+        "assertCode": "Math.Abs(calc.TotalArea(shapes) - (6 + Math.PI)) < 0.001",
+        "expectedMessage": "Should sum all shape areas"
+      }
+    ]
+  },
+  {
+    "id": "solid-002b",
+    "title": "Open/Closed - Discount System",
+    "description": "Create an extensible discount system where new discount types don't require modifying existing code.",
+    "category": "SOLID",
+    "difficulty": 3,
+    "starterCode": "// Create IDiscount with decimal Apply(decimal price)\n// Create PercentageDiscount : IDiscount (percentage as constructor param)\n// Create FixedDiscount : IDiscount (amount as constructor param)\n// Create BuyOneGetOneFree : IDiscount (applies 50% if quantity >= 2)\n// Create PriceCalculator with decimal Calculate(decimal basePrice, IEnumerable<IDiscount> discounts)\n",
+    "solution": "public interface IDiscount\n{\n    decimal Apply(decimal price);\n}\n\npublic class PercentageDiscount : IDiscount\n{\n    private readonly decimal _percentage;\n    public PercentageDiscount(decimal percentage) => _percentage = percentage;\n    public decimal Apply(decimal price) => price * (1 - _percentage / 100);\n}\n\npublic class FixedDiscount : IDiscount\n{\n    private readonly decimal _amount;\n    public FixedDiscount(decimal amount) => _amount = amount;\n    public decimal Apply(decimal price) => Math.Max(0, price - _amount);\n}\n\npublic class BuyOneGetOneFree : IDiscount\n{\n    private readonly int _quantity;\n    public BuyOneGetOneFree(int quantity) => _quantity = quantity;\n    public decimal Apply(decimal price) => _quantity >= 2 ? price * 0.5m : price;\n}\n\npublic class PriceCalculator\n{\n    public decimal Calculate(decimal basePrice, IEnumerable<IDiscount> discounts)\n    {\n        var price = basePrice;\n        foreach (var discount in discounts)\n        {\n            price = discount.Apply(price);\n        }\n        return price;\n    }\n}",
+    "hints": [
+      "Each discount type is a separate class",
+      "Calculator doesn't know about specific discount types"
+    ],
+    "structureTests": [
+      {
+        "name": "IDiscount exists",
+        "type": "ClassExists",
+        "targetType": "IDiscount",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "PercentageDiscount exists",
+        "type": "ClassExists",
+        "targetType": "PercentageDiscount",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Discounts stack",
+        "setupCode": "var calc = new PriceCalculator(); var discounts = new IDiscount[] { new PercentageDiscount(10), new FixedDiscount(5) };",
+        "assertCode": "calc.Calculate(100, discounts) == 85",
+        "expectedMessage": "10% of 100 = 90, then -5 = 85"
+      }
+    ]
+  },
+  {
+    "id": "solid-003",
+    "title": "Liskov Substitution - Basic",
+    "description": "Fix LSP violation: A Square that inherits Rectangle but breaks expected behavior.",
+    "category": "SOLID",
+    "difficulty": 2,
+    "starterCode": "// PROBLEM: Square : Rectangle violates LSP because setting Width shouldn't change Height\n// SOLUTION: Use IShape interface instead of inheritance\n\n// Create IShape with double GetArea()\n// Create Rectangle : IShape with Width, Height properties\n// Create Square : IShape with Side property\n// Both should work correctly when treated as IShape\n",
+    "solution": "public interface IShape\n{\n    double GetArea();\n}\n\npublic class Rectangle : IShape\n{\n    public double Width { get; set; }\n    public double Height { get; set; }\n\n    public Rectangle(double width, double height)\n    {\n        Width = width;\n        Height = height;\n    }\n\n    public double GetArea() => Width * Height;\n}\n\npublic class Square : IShape\n{\n    public double Side { get; set; }\n\n    public Square(double side) => Side = side;\n\n    public double GetArea() => Side * Side;\n}",
+    "hints": [
+      "LSP: Subtypes must be substitutable for their base types",
+      "Square IS-NOT-A Rectangle when you can set Width/Height independently",
+      "Prefer composition/interfaces over inheritance when behaviors differ"
+    ],
+    "structureTests": [
+      {
+        "name": "Square exists",
+        "type": "ClassExists",
+        "targetType": "Square",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Rectangle exists",
+        "type": "ClassExists",
+        "targetType": "Rectangle",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Both work as IShape",
+        "setupCode": "IShape rect = new Rectangle(3, 4); IShape square = new Square(5);",
+        "assertCode": "rect.GetArea() == 12 && square.GetArea() == 25",
+        "expectedMessage": "Both should calculate area correctly"
+      }
+    ]
+  },
+  {
+    "id": "solid-003b",
+    "title": "Liskov Substitution - Birds",
+    "description": "Fix LSP violation: Not all birds can fly! Redesign the Bird hierarchy.",
+    "category": "SOLID",
+    "difficulty": 3,
+    "starterCode": "// PROBLEM: Penguin : Bird throws exception on Fly() - LSP violation!\n// SOLUTION: Separate flying capability into interface\n\n// Create IBird with string Name { get; } and void Eat()\n// Create IFlyable with void Fly()\n// Create Sparrow : IBird, IFlyable\n// Create Penguin : IBird (no IFlyable!)\n// Create Ostrich : IBird (no IFlyable!)\n",
+    "solution": "public interface IBird\n{\n    string Name { get; }\n    void Eat();\n}\n\npublic interface IFlyable\n{\n    void Fly();\n}\n\npublic class Sparrow : IBird, IFlyable\n{\n    public string Name => \"Sparrow\";\n    public void Eat() { }\n    public void Fly() { }\n}\n\npublic class Penguin : IBird\n{\n    public string Name => \"Penguin\";\n    public void Eat() { }\n    // No Fly() - penguins don't fly!\n}\n\npublic class Ostrich : IBird\n{\n    public string Name => \"Ostrich\";\n    public void Eat() { }\n    // No Fly() - ostriches don't fly!\n}",
+    "hints": [
+      "Don't force classes to implement methods they can't fulfill",
+      "Use interface segregation to separate capabilities"
+    ],
+    "structureTests": [
+      {
+        "name": "IFlyable exists",
+        "type": "ClassExists",
+        "targetType": "IFlyable",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Penguin exists",
+        "type": "ClassExists",
+        "targetType": "Penguin",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Only flying birds implement IFlyable",
+        "setupCode": "",
+        "assertCode": "typeof(IFlyable).IsAssignableFrom(typeof(Sparrow)) && !typeof(IFlyable).IsAssignableFrom(typeof(Penguin))",
+        "expectedMessage": "Penguin should not implement IFlyable"
+      }
+    ]
+  },
+  {
+    "id": "solid-004",
+    "title": "Interface Segregation - Basic",
+    "description": "Split a fat interface into smaller, focused interfaces.",
+    "category": "SOLID",
+    "difficulty": 2,
+    "starterCode": "// BAD: Fat interface\n// interface IWorker { void Work(); void Eat(); void Sleep(); }\n// Robot can't Eat or Sleep!\n\n// Split into:\n// - IWorkable with void Work()\n// - IFeedable with void Eat()\n// - ISleepable with void Sleep()\n\n// Create Human : IWorkable, IFeedable, ISleepable\n// Create Robot : IWorkable\n",
+    "solution": "public interface IWorkable\n{\n    void Work();\n}\n\npublic interface IFeedable\n{\n    void Eat();\n}\n\npublic interface ISleepable\n{\n    void Sleep();\n}\n\npublic class Human : IWorkable, IFeedable, ISleepable\n{\n    public void Work() { }\n    public void Eat() { }\n    public void Sleep() { }\n}\n\npublic class Robot : IWorkable\n{\n    public void Work() { }\n    // No Eat() or Sleep() - robots don't need them!\n}",
+    "hints": [
+      "ISP: Clients shouldn't depend on methods they don't use",
+      "Many small interfaces are better than one large interface"
+    ],
+    "structureTests": [
+      {
+        "name": "IWorkable exists",
+        "type": "ClassExists",
+        "targetType": "IWorkable",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Robot exists",
+        "type": "ClassExists",
+        "targetType": "Robot",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Robot only implements IWorkable",
+        "setupCode": "",
+        "assertCode": "typeof(IWorkable).IsAssignableFrom(typeof(Robot)) && !typeof(IFeedable).IsAssignableFrom(typeof(Robot))",
+        "expectedMessage": "Robot should only implement what it needs"
+      }
+    ]
+  },
+  {
+    "id": "solid-004b",
+    "title": "Interface Segregation - Printer",
+    "description": "Split a multi-function device interface for devices with different capabilities.",
+    "category": "SOLID",
+    "difficulty": 3,
+    "starterCode": "// Split capabilities:\n// - IPrinter with void Print(string doc)\n// - IScanner with string Scan()\n// - IFax with void Fax(string doc, string number)\n\n// Create SimplePrinter : IPrinter\n// Create MultiFunctionDevice : IPrinter, IScanner, IFax\n// Create ScannerOnly : IScanner\n",
+    "solution": "public interface IPrinter\n{\n    void Print(string document);\n}\n\npublic interface IScanner\n{\n    string Scan();\n}\n\npublic interface IFax\n{\n    void Fax(string document, string number);\n}\n\npublic class SimplePrinter : IPrinter\n{\n    public void Print(string document) { /* print */ }\n}\n\npublic class ScannerOnly : IScanner\n{\n    public string Scan() => \"Scanned document\";\n}\n\npublic class MultiFunctionDevice : IPrinter, IScanner, IFax\n{\n    public void Print(string document) { /* print */ }\n    public string Scan() => \"Scanned document\";\n    public void Fax(string document, string number) { /* fax */ }\n}",
+    "hints": [
+      "Each device only implements what it can do",
+      "SimplePrinter doesn't need to throw NotImplementedException for Scan"
+    ],
+    "structureTests": [
+      {
+        "name": "IPrinter exists",
+        "type": "ClassExists",
+        "targetType": "IPrinter",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "MultiFunctionDevice exists",
+        "type": "ClassExists",
+        "targetType": "MultiFunctionDevice",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Devices implement only their capabilities",
+        "setupCode": "",
+        "assertCode": "typeof(SimplePrinter).GetInterfaces().Length == 1 && typeof(MultiFunctionDevice).GetInterfaces().Length == 3",
+        "expectedMessage": "Each device should implement only needed interfaces"
+      }
+    ]
+  },
+  {
+    "id": "solid-005",
+    "title": "Dependency Inversion - Basic",
+    "description": "Apply DIP: High-level OrderService should depend on abstractions, not concrete classes.",
+    "category": "SOLID",
+    "difficulty": 2,
+    "starterCode": "// Create IOrderRepository with void Save(Order order) and Order? GetById(int id)\n// Create INotificationService with void Notify(string message)\n// Create Order class with int Id and string Product\n// Create OrderService that depends on INTERFACES (constructor injection)\n//   - PlaceOrder(Order order) saves and notifies\n",
+    "solution": "public class Order\n{\n    public int Id { get; set; }\n    public string Product { get; set; } = \"\";\n}\n\npublic interface IOrderRepository\n{\n    void Save(Order order);\n    Order? GetById(int id);\n}\n\npublic interface INotificationService\n{\n    void Notify(string message);\n}\n\npublic class OrderService\n{\n    private readonly IOrderRepository _repository;\n    private readonly INotificationService _notificationService;\n\n    public OrderService(IOrderRepository repository, INotificationService notificationService)\n    {\n        _repository = repository;\n        _notificationService = notificationService;\n    }\n\n    public void PlaceOrder(Order order)\n    {\n        _repository.Save(order);\n        _notificationService.Notify($\"Order {order.Id} placed for {order.Product}\");\n    }\n}",
+    "hints": [
+      "DIP: Depend on abstractions, not concretions",
+      "High-level modules shouldn't depend on low-level modules"
+    ],
+    "structureTests": [
+      {
+        "name": "IOrderRepository exists",
+        "type": "ClassExists",
+        "targetType": "IOrderRepository",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "OrderService exists",
+        "type": "ClassExists",
+        "targetType": "OrderService",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "OrderService depends on interfaces",
+        "setupCode": "",
+        "assertCode": "typeof(OrderService).GetConstructors()[0].GetParameters().All(p => p.ParameterType.IsInterface)",
+        "expectedMessage": "Constructor should take interfaces, not concrete classes"
+      }
+    ]
+  },
+  {
+    "id": "solid-005b",
+    "title": "Dependency Inversion - Full Application",
+    "description": "Build a complete order system with all dependencies inverted and injectable.",
+    "category": "SOLID",
+    "difficulty": 4,
+    "starterCode": "// Create complete order processing system:\n// Interfaces:\n// - IOrderValidator with bool Validate(Order order)\n// - IPaymentProcessor with bool ProcessPayment(Order order, decimal amount)\n// - IInventoryService with bool Reserve(string product, int quantity)\n// - IOrderRepository with void Save(Order order)\n\n// Create Order with: Id, Product, Quantity, Amount\n\n// Create OrderProcessor that:\n// - Takes all 4 dependencies via constructor\n// - Has ProcessOrder(Order) that validates, reserves, charges, and saves\n// - Returns OrderResult with Success bool and Message\n",
+    "solution": "public class Order\n{\n    public int Id { get; set; }\n    public string Product { get; set; } = \"\";\n    public int Quantity { get; set; }\n    public decimal Amount { get; set; }\n}\n\npublic class OrderResult\n{\n    public bool Success { get; set; }\n    public string Message { get; set; } = \"\";\n}\n\npublic interface IOrderValidator\n{\n    bool Validate(Order order);\n}\n\npublic interface IPaymentProcessor\n{\n    bool ProcessPayment(Order order, decimal amount);\n}\n\npublic interface IInventoryService\n{\n    bool Reserve(string product, int quantity);\n}\n\npublic interface IOrderRepository\n{\n    void Save(Order order);\n}\n\npublic class OrderProcessor\n{\n    private readonly IOrderValidator _validator;\n    private readonly IPaymentProcessor _paymentProcessor;\n    private readonly IInventoryService _inventoryService;\n    private readonly IOrderRepository _repository;\n\n    public OrderProcessor(\n        IOrderValidator validator,\n        IPaymentProcessor paymentProcessor,\n        IInventoryService inventoryService,\n        IOrderRepository repository)\n    {\n        _validator = validator;\n        _paymentProcessor = paymentProcessor;\n        _inventoryService = inventoryService;\n        _repository = repository;\n    }\n\n    public OrderResult ProcessOrder(Order order)\n    {\n        if (!_validator.Validate(order))\n            return new OrderResult { Success = false, Message = \"Validation failed\" };\n\n        if (!_inventoryService.Reserve(order.Product, order.Quantity))\n            return new OrderResult { Success = false, Message = \"Out of stock\" };\n\n        if (!_paymentProcessor.ProcessPayment(order, order.Amount))\n            return new OrderResult { Success = false, Message = \"Payment failed\" };\n\n        _repository.Save(order);\n        return new OrderResult { Success = true, Message = \"Order processed\" };\n    }\n}",
+    "hints": [
+      "Each step of order processing is a separate dependency",
+      "OrderProcessor orchestrates but doesn't know implementations"
+    ],
+    "structureTests": [
+      {
+        "name": "OrderProcessor exists",
+        "type": "ClassExists",
+        "targetType": "OrderProcessor",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "OrderResult exists",
+        "type": "ClassExists",
+        "targetType": "OrderResult",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "All dependencies are interfaces",
+        "setupCode": "",
+        "assertCode": "typeof(OrderProcessor).GetConstructors()[0].GetParameters().Length == 4 && typeof(OrderProcessor).GetConstructors()[0].GetParameters().All(p => p.ParameterType.IsInterface)",
+        "expectedMessage": "Should have 4 interface dependencies"
+      }
+    ]
+  }
+]

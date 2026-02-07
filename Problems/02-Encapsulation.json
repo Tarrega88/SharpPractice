@@ -1,0 +1,501 @@
+[
+  {
+    "id": "enc-001",
+    "title": "Private Field with Property",
+    "description": "Create a BankAccount class with a private _balance field and a read-only Balance property. Include Deposit and Withdraw methods.",
+    "category": "Encapsulation",
+    "difficulty": 1,
+    "starterCode": "// Create BankAccount with:\n// - private decimal _balance field\n// - public decimal Balance property (read-only)\n// - Deposit(decimal amount) method\n// - Withdraw(decimal amount) method\n",
+    "solution": "public class BankAccount\n{\n    private decimal _balance;\n\n    public decimal Balance => _balance;\n\n    public void Deposit(decimal amount)\n    {\n        _balance += amount;\n    }\n\n    public void Withdraw(decimal amount)\n    {\n        _balance -= amount;\n    }\n}",
+    "hints": [
+      "Private fields hide implementation details",
+      "Methods control how the balance changes"
+    ],
+    "structureTests": [
+      {
+        "name": "BankAccount class exists",
+        "type": "ClassExists",
+        "targetType": "BankAccount",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Balance is read-only",
+        "type": "PropertyExists",
+        "targetType": "BankAccount",
+        "memberName": "Balance",
+        "assertions": { "CanRead": true, "CanWrite": false }
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Deposit increases balance",
+        "setupCode": "var account = new BankAccount(); account.Deposit(100);",
+        "assertCode": "account.Balance == 100",
+        "expectedMessage": "Deposit should increase Balance"
+      },
+      {
+        "name": "Withdraw decreases balance",
+        "setupCode": "var account = new BankAccount(); account.Deposit(100); account.Withdraw(30);",
+        "assertCode": "account.Balance == 70",
+        "expectedMessage": "Withdraw should decrease Balance"
+      }
+    ]
+  },
+  {
+    "id": "enc-001b",
+    "title": "BankAccount with Validation",
+    "description": "Add validation: Deposit must be positive, Withdraw cannot exceed balance. Throw ArgumentException on violations.",
+    "category": "Encapsulation",
+    "difficulty": 2,
+    "starterCode": "public class BankAccount\n{\n    private decimal _balance;\n    public decimal Balance => _balance;\n\n    // Modify to validate:\n    // - Deposit throws if amount <= 0\n    // - Withdraw throws if amount > balance or amount <= 0\n    public void Deposit(decimal amount) => _balance += amount;\n    public void Withdraw(decimal amount) => _balance -= amount;\n}",
+    "solution": "public class BankAccount\n{\n    private decimal _balance;\n    public decimal Balance => _balance;\n\n    public void Deposit(decimal amount)\n    {\n        if (amount <= 0)\n            throw new ArgumentException(\"Deposit must be positive\");\n        _balance += amount;\n    }\n\n    public void Withdraw(decimal amount)\n    {\n        if (amount <= 0)\n            throw new ArgumentException(\"Withdrawal must be positive\");\n        if (amount > _balance)\n            throw new ArgumentException(\"Insufficient funds\");\n        _balance -= amount;\n    }\n}",
+    "hints": [
+      "Validate before modifying state",
+      "throw new ArgumentException(\"message\") rejects bad input"
+    ],
+    "structureTests": [
+      {
+        "name": "Deposit method exists",
+        "type": "MethodExists",
+        "targetType": "BankAccount",
+        "memberName": "Deposit",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Negative deposit throws",
+        "setupCode": "var account = new BankAccount(); try { account.Deposit(-50); return false; } catch (ArgumentException) { return true; }",
+        "assertCode": "true",
+        "expectedMessage": "Negative deposit should throw"
+      },
+      {
+        "name": "Overdraft throws",
+        "setupCode": "var account = new BankAccount(); account.Deposit(100); try { account.Withdraw(200); return false; } catch (ArgumentException) { return true; }",
+        "assertCode": "true",
+        "expectedMessage": "Overdraft should throw"
+      }
+    ]
+  },
+  {
+    "id": "enc-001c",
+    "title": "BankAccount with Transaction History",
+    "description": "Track all transactions in a private list. Add GetTransactionHistory() that returns a read-only view.",
+    "category": "Encapsulation",
+    "difficulty": 3,
+    "starterCode": "public class BankAccount\n{\n    private decimal _balance;\n    private readonly List<string> _transactions = new();\n\n    public decimal Balance => _balance;\n\n    // Add GetTransactionHistory() returning IReadOnlyList<string>\n    // Modify Deposit/Withdraw to record transactions like \"Deposit: $100\"\n\n    public void Deposit(decimal amount)\n    {\n        if (amount <= 0) throw new ArgumentException(\"Must be positive\");\n        _balance += amount;\n    }\n\n    public void Withdraw(decimal amount)\n    {\n        if (amount <= 0 || amount > _balance) throw new ArgumentException(\"Invalid amount\");\n        _balance -= amount;\n    }\n}",
+    "solution": "public class BankAccount\n{\n    private decimal _balance;\n    private readonly List<string> _transactions = new();\n\n    public decimal Balance => _balance;\n\n    public IReadOnlyList<string> GetTransactionHistory() => _transactions;\n\n    public void Deposit(decimal amount)\n    {\n        if (amount <= 0) throw new ArgumentException(\"Must be positive\");\n        _balance += amount;\n        _transactions.Add($\"Deposit: ${amount}\");\n    }\n\n    public void Withdraw(decimal amount)\n    {\n        if (amount <= 0 || amount > _balance) throw new ArgumentException(\"Invalid amount\");\n        _balance -= amount;\n        _transactions.Add($\"Withdraw: ${amount}\");\n    }\n}",
+    "hints": [
+      "IReadOnlyList prevents external modification",
+      "Record each transaction as a string"
+    ],
+    "structureTests": [
+      {
+        "name": "GetTransactionHistory exists",
+        "type": "MethodExists",
+        "targetType": "BankAccount",
+        "memberName": "GetTransactionHistory",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Transactions are recorded",
+        "setupCode": "var account = new BankAccount(); account.Deposit(100); account.Withdraw(30);",
+        "assertCode": "account.GetTransactionHistory().Count == 2",
+        "expectedMessage": "Should record both transactions"
+      }
+    ]
+  },
+  {
+    "id": "enc-002",
+    "title": "Property with Validation",
+    "description": "Create a Temperature class where Celsius cannot be set below absolute zero (-273.15).",
+    "category": "Encapsulation",
+    "difficulty": 1,
+    "starterCode": "// Create Temperature with:\n// - Celsius property (double)\n// - Setter throws ArgumentException if value < -273.15\n",
+    "solution": "public class Temperature\n{\n    private double _celsius;\n\n    public double Celsius\n    {\n        get => _celsius;\n        set\n        {\n            if (value < -273.15)\n                throw new ArgumentException(\"Cannot be below absolute zero\");\n            _celsius = value;\n        }\n    }\n}",
+    "hints": [
+      "Full property syntax allows validation in setter",
+      "The 'value' keyword is the incoming value"
+    ],
+    "structureTests": [
+      {
+        "name": "Temperature class exists",
+        "type": "ClassExists",
+        "targetType": "Temperature",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Celsius property exists",
+        "type": "PropertyExists",
+        "targetType": "Temperature",
+        "memberName": "Celsius",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Valid temperature works",
+        "setupCode": "var temp = new Temperature(); temp.Celsius = 25;",
+        "assertCode": "temp.Celsius == 25",
+        "expectedMessage": "Should accept valid temperature"
+      },
+      {
+        "name": "Below absolute zero throws",
+        "setupCode": "var temp = new Temperature(); try { temp.Celsius = -300; return false; } catch (ArgumentException) { return true; }",
+        "assertCode": "true",
+        "expectedMessage": "Should throw for impossible temperature"
+      }
+    ]
+  },
+  {
+    "id": "enc-002b",
+    "title": "Temperature with Conversions",
+    "description": "Add Fahrenheit and Kelvin properties that convert to/from Celsius.",
+    "category": "Encapsulation",
+    "difficulty": 2,
+    "starterCode": "public class Temperature\n{\n    private double _celsius;\n\n    public double Celsius\n    {\n        get => _celsius;\n        set => _celsius = value < -273.15 ? throw new ArgumentException() : value;\n    }\n\n    // Add Fahrenheit property (F = C * 9/5 + 32)\n    // Add Kelvin property (K = C + 273.15)\n    // Both should be read/write\n}",
+    "solution": "public class Temperature\n{\n    private double _celsius;\n\n    public double Celsius\n    {\n        get => _celsius;\n        set => _celsius = value < -273.15 ? throw new ArgumentException() : value;\n    }\n\n    public double Fahrenheit\n    {\n        get => _celsius * 9 / 5 + 32;\n        set => Celsius = (value - 32) * 5 / 9;\n    }\n\n    public double Kelvin\n    {\n        get => _celsius + 273.15;\n        set => Celsius = value - 273.15;\n    }\n}",
+    "hints": [
+      "Setting Fahrenheit should update Celsius internally",
+      "Reuse Celsius setter to get validation for free"
+    ],
+    "structureTests": [
+      {
+        "name": "Fahrenheit property exists",
+        "type": "PropertyExists",
+        "targetType": "Temperature",
+        "memberName": "Fahrenheit",
+        "assertions": { "CanRead": true, "CanWrite": true }
+      },
+      {
+        "name": "Kelvin property exists",
+        "type": "PropertyExists",
+        "targetType": "Temperature",
+        "memberName": "Kelvin",
+        "assertions": { "CanRead": true, "CanWrite": true }
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Fahrenheit converts correctly",
+        "setupCode": "var temp = new Temperature { Celsius = 100 };",
+        "assertCode": "temp.Fahrenheit == 212",
+        "expectedMessage": "100°C should be 212°F"
+      },
+      {
+        "name": "Setting Kelvin updates Celsius",
+        "setupCode": "var temp = new Temperature(); temp.Kelvin = 373.15;",
+        "assertCode": "temp.Celsius == 100",
+        "expectedMessage": "373.15K should be 100°C"
+      }
+    ]
+  },
+  {
+    "id": "enc-003",
+    "title": "Encapsulating Collections",
+    "description": "Create a Team class that has a private list of members. Expose AddMember, RemoveMember, and a read-only Members property.",
+    "category": "Encapsulation",
+    "difficulty": 2,
+    "starterCode": "// Create Team with:\n// - private List<string> _members\n// - IReadOnlyList<string> Members property\n// - void AddMember(string name)\n// - bool RemoveMember(string name)\n",
+    "solution": "public class Team\n{\n    private readonly List<string> _members = new();\n\n    public IReadOnlyList<string> Members => _members;\n\n    public void AddMember(string name)\n    {\n        _members.Add(name);\n    }\n\n    public bool RemoveMember(string name)\n    {\n        return _members.Remove(name);\n    }\n}",
+    "hints": [
+      "IReadOnlyList prevents external Add/Remove",
+      "Control modifications through explicit methods"
+    ],
+    "structureTests": [
+      {
+        "name": "Team class exists",
+        "type": "ClassExists",
+        "targetType": "Team",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "AddMember exists",
+        "type": "MethodExists",
+        "targetType": "Team",
+        "memberName": "AddMember",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Can add members",
+        "setupCode": "var team = new Team(); team.AddMember(\"Alice\"); team.AddMember(\"Bob\");",
+        "assertCode": "team.Members.Count == 2",
+        "expectedMessage": "Should have 2 members"
+      },
+      {
+        "name": "Can remove members",
+        "setupCode": "var team = new Team(); team.AddMember(\"Alice\"); team.RemoveMember(\"Alice\");",
+        "assertCode": "team.Members.Count == 0",
+        "expectedMessage": "Should have 0 members after removal"
+      }
+    ]
+  },
+  {
+    "id": "enc-003b",
+    "title": "Team with Capacity",
+    "description": "Add a MaxSize property set in constructor. AddMember should throw if team is full.",
+    "category": "Encapsulation",
+    "difficulty": 2,
+    "starterCode": "public class Team\n{\n    private readonly List<string> _members = new();\n\n    public IReadOnlyList<string> Members => _members;\n\n    // Add MaxSize property (set in constructor)\n    // Modify AddMember to throw InvalidOperationException when full\n\n    public void AddMember(string name) => _members.Add(name);\n    public bool RemoveMember(string name) => _members.Remove(name);\n}",
+    "solution": "public class Team\n{\n    private readonly List<string> _members = new();\n\n    public int MaxSize { get; }\n    public IReadOnlyList<string> Members => _members;\n    public bool IsFull => _members.Count >= MaxSize;\n\n    public Team(int maxSize)\n    {\n        MaxSize = maxSize;\n    }\n\n    public void AddMember(string name)\n    {\n        if (IsFull)\n            throw new InvalidOperationException(\"Team is full\");\n        _members.Add(name);\n    }\n\n    public bool RemoveMember(string name) => _members.Remove(name);\n}",
+    "hints": [
+      "Check count before adding",
+      "IsFull property makes the check reusable"
+    ],
+    "structureTests": [
+      {
+        "name": "MaxSize property exists",
+        "type": "PropertyExists",
+        "targetType": "Team",
+        "memberName": "MaxSize",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Respects max size",
+        "setupCode": "var team = new Team(2); team.AddMember(\"A\"); team.AddMember(\"B\"); try { team.AddMember(\"C\"); return false; } catch (InvalidOperationException) { return true; }",
+        "assertCode": "true",
+        "expectedMessage": "Should throw when team is full"
+      }
+    ]
+  },
+  {
+    "id": "enc-003c",
+    "title": "Team with Roles",
+    "description": "Replace string members with a Member record. Track roles and prevent duplicate members.",
+    "category": "Encapsulation",
+    "difficulty": 3,
+    "starterCode": "public record Member(string Name, string Role);\n\npublic class Team\n{\n    private readonly List<Member> _members = new();\n\n    public int MaxSize { get; }\n    public IReadOnlyList<Member> Members => _members;\n\n    public Team(int maxSize) => MaxSize = maxSize;\n\n    // Modify AddMember to take Member and prevent duplicates (by name)\n    // Add GetMembersByRole(string role) method\n\n    public void AddMember(Member member) => _members.Add(member);\n}",
+    "solution": "public record Member(string Name, string Role);\n\npublic class Team\n{\n    private readonly List<Member> _members = new();\n\n    public int MaxSize { get; }\n    public IReadOnlyList<Member> Members => _members;\n\n    public Team(int maxSize) => MaxSize = maxSize;\n\n    public void AddMember(Member member)\n    {\n        if (_members.Count >= MaxSize)\n            throw new InvalidOperationException(\"Team is full\");\n        if (_members.Any(m => m.Name == member.Name))\n            throw new ArgumentException(\"Member already exists\");\n        _members.Add(member);\n    }\n\n    public IEnumerable<Member> GetMembersByRole(string role)\n    {\n        return _members.Where(m => m.Role == role);\n    }\n}",
+    "hints": [
+      "Use LINQ Any() to check for duplicates",
+      "Where() filters by role"
+    ],
+    "structureTests": [
+      {
+        "name": "GetMembersByRole exists",
+        "type": "MethodExists",
+        "targetType": "Team",
+        "memberName": "GetMembersByRole",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Prevents duplicates",
+        "setupCode": "var team = new Team(5); team.AddMember(new Member(\"Alice\", \"Dev\")); try { team.AddMember(new Member(\"Alice\", \"QA\")); return false; } catch { return true; }",
+        "assertCode": "true",
+        "expectedMessage": "Should reject duplicate names"
+      },
+      {
+        "name": "Filters by role",
+        "setupCode": "var team = new Team(5); team.AddMember(new Member(\"Alice\", \"Dev\")); team.AddMember(new Member(\"Bob\", \"QA\")); team.AddMember(new Member(\"Carol\", \"Dev\"));",
+        "assertCode": "team.GetMembersByRole(\"Dev\").Count() == 2",
+        "expectedMessage": "Should find 2 devs"
+      }
+    ]
+  },
+  {
+    "id": "enc-004",
+    "title": "Immutable Class",
+    "description": "Create an immutable Point class with X and Y. Once created, values cannot change.",
+    "category": "Encapsulation",
+    "difficulty": 2,
+    "starterCode": "// Create immutable Point with:\n// - X and Y properties (double, read-only)\n// - Constructor taking x and y\n",
+    "solution": "public class Point\n{\n    public double X { get; }\n    public double Y { get; }\n\n    public Point(double x, double y)\n    {\n        X = x;\n        Y = y;\n    }\n}",
+    "hints": [
+      "Properties with only getters are immutable",
+      "Set values only in constructor"
+    ],
+    "structureTests": [
+      {
+        "name": "Point class exists",
+        "type": "ClassExists",
+        "targetType": "Point",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "X is read-only",
+        "type": "PropertyExists",
+        "targetType": "Point",
+        "memberName": "X",
+        "assertions": { "CanRead": true, "CanWrite": false }
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Properties are set",
+        "setupCode": "var p = new Point(3, 4);",
+        "assertCode": "p.X == 3 && p.Y == 4",
+        "expectedMessage": "Should store X and Y"
+      }
+    ]
+  },
+  {
+    "id": "enc-004b",
+    "title": "Point with Operations",
+    "description": "Add methods that return new Points: Add, Subtract, Scale, and DistanceTo.",
+    "category": "Encapsulation",
+    "difficulty": 2,
+    "starterCode": "public class Point\n{\n    public double X { get; }\n    public double Y { get; }\n\n    public Point(double x, double y) { X = x; Y = y; }\n\n    // Add Point Add(Point other) - returns new point\n    // Add Point Subtract(Point other)\n    // Add Point Scale(double factor)\n    // Add double DistanceTo(Point other)\n}",
+    "solution": "public class Point\n{\n    public double X { get; }\n    public double Y { get; }\n\n    public Point(double x, double y) { X = x; Y = y; }\n\n    public Point Add(Point other) => new Point(X + other.X, Y + other.Y);\n    public Point Subtract(Point other) => new Point(X - other.X, Y - other.Y);\n    public Point Scale(double factor) => new Point(X * factor, Y * factor);\n\n    public double DistanceTo(Point other)\n    {\n        var dx = X - other.X;\n        var dy = Y - other.Y;\n        return Math.Sqrt(dx * dx + dy * dy);\n    }\n}",
+    "hints": [
+      "Return new Point - don't modify this one",
+      "Distance = sqrt((x2-x1)² + (y2-y1)²)"
+    ],
+    "structureTests": [
+      {
+        "name": "Add method exists",
+        "type": "MethodExists",
+        "targetType": "Point",
+        "memberName": "Add",
+        "assertions": {}
+      },
+      {
+        "name": "DistanceTo method exists",
+        "type": "MethodExists",
+        "targetType": "Point",
+        "memberName": "DistanceTo",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Add works",
+        "setupCode": "var a = new Point(1, 2); var b = new Point(3, 4);",
+        "assertCode": "a.Add(b).X == 4 && a.Add(b).Y == 6",
+        "expectedMessage": "Add should combine points"
+      },
+      {
+        "name": "DistanceTo works",
+        "setupCode": "var a = new Point(0, 0); var b = new Point(3, 4);",
+        "assertCode": "a.DistanceTo(b) == 5",
+        "expectedMessage": "Distance from origin to (3,4) is 5"
+      }
+    ]
+  },
+  {
+    "id": "enc-004c",
+    "title": "Point with Operator Overloading",
+    "description": "Add operator overloads: +, -, *, and == for Point.",
+    "category": "Encapsulation",
+    "difficulty": 3,
+    "starterCode": "public class Point\n{\n    public double X { get; }\n    public double Y { get; }\n\n    public Point(double x, double y) { X = x; Y = y; }\n\n    // Add operator + (Point a, Point b)\n    // Add operator - (Point a, Point b)\n    // Add operator * (Point p, double factor)\n    // Add operator == and != with proper Equals/GetHashCode\n}",
+    "solution": "public class Point : IEquatable<Point>\n{\n    public double X { get; }\n    public double Y { get; }\n\n    public Point(double x, double y) { X = x; Y = y; }\n\n    public static Point operator +(Point a, Point b) => new Point(a.X + b.X, a.Y + b.Y);\n    public static Point operator -(Point a, Point b) => new Point(a.X - b.X, a.Y - b.Y);\n    public static Point operator *(Point p, double factor) => new Point(p.X * factor, p.Y * factor);\n\n    public static bool operator ==(Point? a, Point? b) => a?.Equals(b) ?? b is null;\n    public static bool operator !=(Point? a, Point? b) => !(a == b);\n\n    public bool Equals(Point? other) => other is not null && X == other.X && Y == other.Y;\n    public override bool Equals(object? obj) => Equals(obj as Point);\n    public override int GetHashCode() => HashCode.Combine(X, Y);\n}",
+    "hints": [
+      "Operators are static methods with 'operator' keyword",
+      "Override Equals and GetHashCode when overloading =="
+    ],
+    "structureTests": [
+      {
+        "name": "Point class exists",
+        "type": "ClassExists",
+        "targetType": "Point",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Operator + works",
+        "setupCode": "var result = new Point(1, 2) + new Point(3, 4);",
+        "assertCode": "result.X == 4 && result.Y == 6",
+        "expectedMessage": "+ should add points"
+      },
+      {
+        "name": "Operator * works",
+        "setupCode": "var result = new Point(2, 3) * 2;",
+        "assertCode": "result.X == 4 && result.Y == 6",
+        "expectedMessage": "* should scale point"
+      },
+      {
+        "name": "Operator == works",
+        "setupCode": "var a = new Point(1, 2); var b = new Point(1, 2);",
+        "assertCode": "a == b",
+        "expectedMessage": "Equal points should be =="
+      }
+    ]
+  },
+  {
+    "id": "enc-005",
+    "title": "Builder Pattern",
+    "description": "Create a PersonBuilder that constructs a Person step by step with fluent syntax.",
+    "category": "Encapsulation",
+    "difficulty": 3,
+    "starterCode": "public class Person\n{\n    public string FirstName { get; init; }\n    public string LastName { get; init; }\n    public int Age { get; init; }\n    public string Email { get; init; }\n}\n\n// Create PersonBuilder with:\n// - WithFirstName(string) returning this\n// - WithLastName(string) returning this\n// - WithAge(int) returning this\n// - WithEmail(string) returning this\n// - Build() returning Person\n",
+    "solution": "public class Person\n{\n    public string FirstName { get; init; } = \"\";\n    public string LastName { get; init; } = \"\";\n    public int Age { get; init; }\n    public string Email { get; init; } = \"\";\n}\n\npublic class PersonBuilder\n{\n    private string _firstName = \"\";\n    private string _lastName = \"\";\n    private int _age;\n    private string _email = \"\";\n\n    public PersonBuilder WithFirstName(string firstName)\n    {\n        _firstName = firstName;\n        return this;\n    }\n\n    public PersonBuilder WithLastName(string lastName)\n    {\n        _lastName = lastName;\n        return this;\n    }\n\n    public PersonBuilder WithAge(int age)\n    {\n        _age = age;\n        return this;\n    }\n\n    public PersonBuilder WithEmail(string email)\n    {\n        _email = email;\n        return this;\n    }\n\n    public Person Build()\n    {\n        return new Person\n        {\n            FirstName = _firstName,\n            LastName = _lastName,\n            Age = _age,\n            Email = _email\n        };\n    }\n}",
+    "hints": [
+      "Each method returns 'this' for chaining",
+      "Build() creates the final object"
+    ],
+    "structureTests": [
+      {
+        "name": "PersonBuilder class exists",
+        "type": "ClassExists",
+        "targetType": "PersonBuilder",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Build method exists",
+        "type": "MethodExists",
+        "targetType": "PersonBuilder",
+        "memberName": "Build",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Fluent building works",
+        "setupCode": "var person = new PersonBuilder().WithFirstName(\"John\").WithLastName(\"Doe\").WithAge(30).Build();",
+        "assertCode": "person.FirstName == \"John\" && person.LastName == \"Doe\" && person.Age == 30",
+        "expectedMessage": "Builder should create Person with all values"
+      }
+    ]
+  },
+  {
+    "id": "enc-005b",
+    "title": "Builder with Validation",
+    "description": "Add validation to Builder: FirstName and LastName required, Age must be positive, Email must contain @.",
+    "category": "Encapsulation",
+    "difficulty": 3,
+    "starterCode": "public class Person\n{\n    public string FirstName { get; init; } = \"\";\n    public string LastName { get; init; } = \"\";\n    public int Age { get; init; }\n    public string Email { get; init; } = \"\";\n}\n\npublic class PersonBuilder\n{\n    private string _firstName = \"\";\n    private string _lastName = \"\";\n    private int _age;\n    private string _email = \"\";\n\n    public PersonBuilder WithFirstName(string firstName) { _firstName = firstName; return this; }\n    public PersonBuilder WithLastName(string lastName) { _lastName = lastName; return this; }\n    public PersonBuilder WithAge(int age) { _age = age; return this; }\n    public PersonBuilder WithEmail(string email) { _email = email; return this; }\n\n    // Modify Build() to validate:\n    // - FirstName and LastName not empty\n    // - Age > 0\n    // - Email contains @\n    public Person Build() => new Person { FirstName = _firstName, LastName = _lastName, Age = _age, Email = _email };\n}",
+    "solution": "public class Person\n{\n    public string FirstName { get; init; } = \"\";\n    public string LastName { get; init; } = \"\";\n    public int Age { get; init; }\n    public string Email { get; init; } = \"\";\n}\n\npublic class PersonBuilder\n{\n    private string _firstName = \"\";\n    private string _lastName = \"\";\n    private int _age;\n    private string _email = \"\";\n\n    public PersonBuilder WithFirstName(string firstName) { _firstName = firstName; return this; }\n    public PersonBuilder WithLastName(string lastName) { _lastName = lastName; return this; }\n    public PersonBuilder WithAge(int age) { _age = age; return this; }\n    public PersonBuilder WithEmail(string email) { _email = email; return this; }\n\n    public Person Build()\n    {\n        var errors = new List<string>();\n\n        if (string.IsNullOrWhiteSpace(_firstName))\n            errors.Add(\"FirstName is required\");\n        if (string.IsNullOrWhiteSpace(_lastName))\n            errors.Add(\"LastName is required\");\n        if (_age <= 0)\n            errors.Add(\"Age must be positive\");\n        if (!_email.Contains('@'))\n            errors.Add(\"Email must contain @\");\n\n        if (errors.Count > 0)\n            throw new InvalidOperationException(string.Join(\"; \", errors));\n\n        return new Person { FirstName = _firstName, LastName = _lastName, Age = _age, Email = _email };\n    }\n}",
+    "hints": [
+      "Collect all errors before throwing",
+      "Single exception with all validation failures is more helpful"
+    ],
+    "structureTests": [
+      {
+        "name": "Build method exists",
+        "type": "MethodExists",
+        "targetType": "PersonBuilder",
+        "memberName": "Build",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Valid person builds",
+        "setupCode": "var person = new PersonBuilder().WithFirstName(\"John\").WithLastName(\"Doe\").WithAge(30).WithEmail(\"john@example.com\").Build();",
+        "assertCode": "person.FirstName == \"John\"",
+        "expectedMessage": "Valid data should build"
+      },
+      {
+        "name": "Invalid data throws",
+        "setupCode": "try { new PersonBuilder().Build(); return false; } catch (InvalidOperationException) { return true; }",
+        "assertCode": "true",
+        "expectedMessage": "Missing required fields should throw"
+      }
+    ]
+  }
+]

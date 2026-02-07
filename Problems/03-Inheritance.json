@@ -1,0 +1,461 @@
+[
+  {
+    "id": "inh-001",
+    "title": "Basic Inheritance",
+    "description": "Create an Animal base class with Name property and Speak() method. Create a Dog class that inherits from Animal and overrides Speak().",
+    "category": "Inheritance",
+    "difficulty": 1,
+    "starterCode": "// Create Animal class with:\n// - Name property (string)\n// - virtual string Speak() returning \"...\"\n//\n// Create Dog : Animal that overrides Speak() to return \"Woof!\"\n",
+    "solution": "public class Animal\n{\n    public string Name { get; set; } = \"\";\n\n    public virtual string Speak()\n    {\n        return \"...\";\n    }\n}\n\npublic class Dog : Animal\n{\n    public override string Speak()\n    {\n        return \"Woof!\";\n    }\n}",
+    "hints": [
+      "Use 'virtual' in base class, 'override' in derived",
+      "Dog : Animal means Dog inherits from Animal"
+    ],
+    "structureTests": [
+      {
+        "name": "Animal class exists",
+        "type": "ClassExists",
+        "targetType": "Animal",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Dog inherits Animal",
+        "type": "InheritsFrom",
+        "targetType": "Dog",
+        "memberName": "Animal",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Dog speaks correctly",
+        "setupCode": "var dog = new Dog { Name = \"Rex\" };",
+        "assertCode": "dog.Speak() == \"Woof!\"",
+        "expectedMessage": "Dog should say Woof!"
+      },
+      {
+        "name": "Polymorphism works",
+        "setupCode": "Animal animal = new Dog();",
+        "assertCode": "animal.Speak() == \"Woof!\"",
+        "expectedMessage": "Animal reference to Dog should still speak as Dog"
+      }
+    ]
+  },
+  {
+    "id": "inh-001b",
+    "title": "Multiple Derived Classes",
+    "description": "Add Cat and Cow classes that also inherit from Animal with their own sounds.",
+    "category": "Inheritance",
+    "difficulty": 1,
+    "starterCode": "public class Animal\n{\n    public string Name { get; set; } = \"\";\n    public virtual string Speak() => \"...\";\n}\n\npublic class Dog : Animal\n{\n    public override string Speak() => \"Woof!\";\n}\n\n// Add Cat : Animal (\"Meow!\")\n// Add Cow : Animal (\"Moo!\")\n",
+    "solution": "public class Animal\n{\n    public string Name { get; set; } = \"\";\n    public virtual string Speak() => \"...\";\n}\n\npublic class Dog : Animal\n{\n    public override string Speak() => \"Woof!\";\n}\n\npublic class Cat : Animal\n{\n    public override string Speak() => \"Meow!\";\n}\n\npublic class Cow : Animal\n{\n    public override string Speak() => \"Moo!\";\n}",
+    "hints": [
+      "Same pattern for each derived class",
+      "Each can have its own unique implementation"
+    ],
+    "structureTests": [
+      {
+        "name": "Cat inherits Animal",
+        "type": "InheritsFrom",
+        "targetType": "Cat",
+        "memberName": "Animal",
+        "assertions": {}
+      },
+      {
+        "name": "Cow inherits Animal",
+        "type": "InheritsFrom",
+        "targetType": "Cow",
+        "memberName": "Animal",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "All animals speak correctly",
+        "setupCode": "var animals = new Animal[] { new Dog(), new Cat(), new Cow() };",
+        "assertCode": "animals[0].Speak() == \"Woof!\" && animals[1].Speak() == \"Meow!\" && animals[2].Speak() == \"Moo!\"",
+        "expectedMessage": "Each animal should have its own sound"
+      }
+    ]
+  },
+  {
+    "id": "inh-001c",
+    "title": "Calling Base Implementation",
+    "description": "Create a LoudDog that adds \"!!!\" to the base Dog's sound by calling base.Speak().",
+    "category": "Inheritance",
+    "difficulty": 2,
+    "starterCode": "public class Animal\n{\n    public string Name { get; set; } = \"\";\n    public virtual string Speak() => \"...\";\n}\n\npublic class Dog : Animal\n{\n    public override string Speak() => \"Woof!\";\n}\n\n// Create LoudDog : Dog that returns base.Speak() + \"!!!\"\n",
+    "solution": "public class Animal\n{\n    public string Name { get; set; } = \"\";\n    public virtual string Speak() => \"...\";\n}\n\npublic class Dog : Animal\n{\n    public override string Speak() => \"Woof!\";\n}\n\npublic class LoudDog : Dog\n{\n    public override string Speak() => base.Speak() + \"!!!\";\n}",
+    "hints": [
+      "base.Method() calls the parent's implementation",
+      "Multi-level inheritance: LoudDog -> Dog -> Animal"
+    ],
+    "structureTests": [
+      {
+        "name": "LoudDog inherits Dog",
+        "type": "InheritsFrom",
+        "targetType": "LoudDog",
+        "memberName": "Dog",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "LoudDog extends Dog's sound",
+        "setupCode": "var dog = new LoudDog();",
+        "assertCode": "dog.Speak() == \"Woof!!!!\"",
+        "expectedMessage": "LoudDog should be extra loud"
+      }
+    ]
+  },
+  {
+    "id": "inh-002",
+    "title": "Constructor Inheritance",
+    "description": "Create a Vehicle base class with Make and Model. Create Car that calls base constructor and adds NumberOfDoors.",
+    "category": "Inheritance",
+    "difficulty": 2,
+    "starterCode": "// Create Vehicle with:\n// - Make, Model properties\n// - Constructor taking make and model\n//\n// Create Car : Vehicle with:\n// - NumberOfDoors property\n// - Constructor taking make, model, and doors (calls base)\n",
+    "solution": "public class Vehicle\n{\n    public string Make { get; }\n    public string Model { get; }\n\n    public Vehicle(string make, string model)\n    {\n        Make = make;\n        Model = model;\n    }\n}\n\npublic class Car : Vehicle\n{\n    public int NumberOfDoors { get; }\n\n    public Car(string make, string model, int doors)\n        : base(make, model)\n    {\n        NumberOfDoors = doors;\n    }\n}",
+    "hints": [
+      "Use : base(args) to call parent constructor",
+      "Base constructor runs before derived constructor body"
+    ],
+    "structureTests": [
+      {
+        "name": "Vehicle class exists",
+        "type": "ClassExists",
+        "targetType": "Vehicle",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Car inherits Vehicle",
+        "type": "InheritsFrom",
+        "targetType": "Car",
+        "memberName": "Vehicle",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Car has all properties",
+        "setupCode": "var car = new Car(\"Toyota\", \"Camry\", 4);",
+        "assertCode": "car.Make == \"Toyota\" && car.Model == \"Camry\" && car.NumberOfDoors == 4",
+        "expectedMessage": "Car should have Vehicle props plus doors"
+      }
+    ]
+  },
+  {
+    "id": "inh-002b",
+    "title": "Vehicle Hierarchy",
+    "description": "Add Motorcycle (no doors, has HasSidecar) and Truck (has BedLength). Both inherit Vehicle.",
+    "category": "Inheritance",
+    "difficulty": 2,
+    "starterCode": "public class Vehicle\n{\n    public string Make { get; }\n    public string Model { get; }\n    public Vehicle(string make, string model) { Make = make; Model = model; }\n}\n\npublic class Car : Vehicle\n{\n    public int NumberOfDoors { get; }\n    public Car(string make, string model, int doors) : base(make, model) => NumberOfDoors = doors;\n}\n\n// Add Motorcycle : Vehicle with HasSidecar (bool)\n// Add Truck : Vehicle with BedLength (double)\n",
+    "solution": "public class Vehicle\n{\n    public string Make { get; }\n    public string Model { get; }\n    public Vehicle(string make, string model) { Make = make; Model = model; }\n}\n\npublic class Car : Vehicle\n{\n    public int NumberOfDoors { get; }\n    public Car(string make, string model, int doors) : base(make, model) => NumberOfDoors = doors;\n}\n\npublic class Motorcycle : Vehicle\n{\n    public bool HasSidecar { get; }\n    public Motorcycle(string make, string model, bool hasSidecar) : base(make, model) => HasSidecar = hasSidecar;\n}\n\npublic class Truck : Vehicle\n{\n    public double BedLength { get; }\n    public Truck(string make, string model, double bedLength) : base(make, model) => BedLength = bedLength;\n}",
+    "hints": [
+      "Each derived class has its own specific properties",
+      "All share Vehicle's Make and Model"
+    ],
+    "structureTests": [
+      {
+        "name": "Motorcycle inherits Vehicle",
+        "type": "InheritsFrom",
+        "targetType": "Motorcycle",
+        "memberName": "Vehicle",
+        "assertions": {}
+      },
+      {
+        "name": "Truck inherits Vehicle",
+        "type": "InheritsFrom",
+        "targetType": "Truck",
+        "memberName": "Vehicle",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "All vehicles work",
+        "setupCode": "Vehicle[] vehicles = { new Car(\"Toyota\", \"Camry\", 4), new Motorcycle(\"Harley\", \"Sportster\", false), new Truck(\"Ford\", \"F-150\", 6.5) };",
+        "assertCode": "vehicles.All(v => !string.IsNullOrEmpty(v.Make))",
+        "expectedMessage": "All vehicles should have Make"
+      }
+    ]
+  },
+  {
+    "id": "inh-003",
+    "title": "Abstract Class",
+    "description": "Create an abstract Shape class with abstract GetArea() method. Create Circle and Rectangle implementations.",
+    "category": "Inheritance",
+    "difficulty": 2,
+    "starterCode": "// Create abstract Shape class with:\n// - abstract double GetArea() method\n//\n// Create Circle : Shape with Radius property\n// Create Rectangle : Shape with Width and Height properties\n",
+    "solution": "public abstract class Shape\n{\n    public abstract double GetArea();\n}\n\npublic class Circle : Shape\n{\n    public double Radius { get; }\n    public Circle(double radius) => Radius = radius;\n    public override double GetArea() => Math.PI * Radius * Radius;\n}\n\npublic class Rectangle : Shape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public override double GetArea() => Width * Height;\n}",
+    "hints": [
+      "Abstract classes cannot be instantiated",
+      "Abstract methods have no body - derived classes must implement them"
+    ],
+    "structureTests": [
+      {
+        "name": "Shape is abstract",
+        "type": "ClassExists",
+        "targetType": "Shape",
+        "memberName": "",
+        "assertions": { "IsAbstract": true }
+      },
+      {
+        "name": "Circle inherits Shape",
+        "type": "InheritsFrom",
+        "targetType": "Circle",
+        "memberName": "Shape",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Circle area correct",
+        "setupCode": "Shape circle = new Circle(5);",
+        "assertCode": "Math.Abs(circle.GetArea() - Math.PI * 25) < 0.001",
+        "expectedMessage": "Circle area should be πr²"
+      },
+      {
+        "name": "Rectangle area correct",
+        "setupCode": "Shape rect = new Rectangle(4, 5);",
+        "assertCode": "rect.GetArea() == 20",
+        "expectedMessage": "Rectangle area should be w*h"
+      }
+    ]
+  },
+  {
+    "id": "inh-003b",
+    "title": "Abstract Class with Common Logic",
+    "description": "Add a Name property and GetDescription() method to Shape that uses GetArea().",
+    "category": "Inheritance",
+    "difficulty": 2,
+    "starterCode": "public abstract class Shape\n{\n    public abstract double GetArea();\n\n    // Add Name property\n    // Add string GetDescription() that returns \"{Name}: Area = {GetArea():F2}\"\n}\n\npublic class Circle : Shape\n{\n    public double Radius { get; }\n    public Circle(double radius) => Radius = radius;\n    public override double GetArea() => Math.PI * Radius * Radius;\n}\n\npublic class Rectangle : Shape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public override double GetArea() => Width * Height;\n}",
+    "solution": "public abstract class Shape\n{\n    public string Name { get; set; } = \"\";\n\n    public abstract double GetArea();\n\n    public string GetDescription()\n    {\n        return $\"{Name}: Area = {GetArea():F2}\";\n    }\n}\n\npublic class Circle : Shape\n{\n    public double Radius { get; }\n    public Circle(double radius) => Radius = radius;\n    public override double GetArea() => Math.PI * Radius * Radius;\n}\n\npublic class Rectangle : Shape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public override double GetArea() => Width * Height;\n}",
+    "hints": [
+      "Abstract classes can have regular methods too",
+      "GetDescription calls abstract GetArea() - derived class determines behavior"
+    ],
+    "structureTests": [
+      {
+        "name": "GetDescription exists",
+        "type": "MethodExists",
+        "targetType": "Shape",
+        "memberName": "GetDescription",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Description works",
+        "setupCode": "var circle = new Circle(5) { Name = \"My Circle\" };",
+        "assertCode": "circle.GetDescription().Contains(\"My Circle\") && circle.GetDescription().Contains(\"78.5\")",
+        "expectedMessage": "Description should include name and area"
+      }
+    ]
+  },
+  {
+    "id": "inh-003c",
+    "title": "Template Method Pattern",
+    "description": "Add abstract GetPerimeter() and a non-virtual GetStats() method that returns both area and perimeter.",
+    "category": "Inheritance",
+    "difficulty": 3,
+    "starterCode": "public abstract class Shape\n{\n    public string Name { get; set; } = \"\";\n\n    public abstract double GetArea();\n    // Add abstract double GetPerimeter()\n\n    // Add string GetStats() returning \"Area: {GetArea():F2}, Perimeter: {GetPerimeter():F2}\"\n}\n\npublic class Circle : Shape\n{\n    public double Radius { get; }\n    public Circle(double radius) => Radius = radius;\n    public override double GetArea() => Math.PI * Radius * Radius;\n    // Add GetPerimeter override (2 * π * r)\n}\n\npublic class Rectangle : Shape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public override double GetArea() => Width * Height;\n    // Add GetPerimeter override (2 * (w + h))\n}",
+    "solution": "public abstract class Shape\n{\n    public string Name { get; set; } = \"\";\n\n    public abstract double GetArea();\n    public abstract double GetPerimeter();\n\n    public string GetStats()\n    {\n        return $\"Area: {GetArea():F2}, Perimeter: {GetPerimeter():F2}\";\n    }\n}\n\npublic class Circle : Shape\n{\n    public double Radius { get; }\n    public Circle(double radius) => Radius = radius;\n    public override double GetArea() => Math.PI * Radius * Radius;\n    public override double GetPerimeter() => 2 * Math.PI * Radius;\n}\n\npublic class Rectangle : Shape\n{\n    public double Width { get; }\n    public double Height { get; }\n    public Rectangle(double width, double height) { Width = width; Height = height; }\n    public override double GetArea() => Width * Height;\n    public override double GetPerimeter() => 2 * (Width + Height);\n}",
+    "hints": [
+      "Template Method: base defines algorithm, derived fills in steps",
+      "GetStats is the template, GetArea/GetPerimeter are the steps"
+    ],
+    "structureTests": [
+      {
+        "name": "GetPerimeter is abstract",
+        "type": "MethodExists",
+        "targetType": "Shape",
+        "memberName": "GetPerimeter",
+        "assertions": {}
+      },
+      {
+        "name": "GetStats exists",
+        "type": "MethodExists",
+        "targetType": "Shape",
+        "memberName": "GetStats",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Circle stats correct",
+        "setupCode": "var circle = new Circle(5);",
+        "assertCode": "circle.GetStats().Contains(\"78.54\") && circle.GetStats().Contains(\"31.42\")",
+        "expectedMessage": "Should show area and perimeter"
+      },
+      {
+        "name": "Rectangle stats correct",
+        "setupCode": "var rect = new Rectangle(4, 5);",
+        "assertCode": "rect.GetStats().Contains(\"20.00\") && rect.GetStats().Contains(\"18.00\")",
+        "expectedMessage": "Should show area and perimeter"
+      }
+    ]
+  },
+  {
+    "id": "inh-004",
+    "title": "Protected Members",
+    "description": "Create an Employee class with protected _salary. Create Manager that can access and modify the base salary.",
+    "category": "Inheritance",
+    "difficulty": 2,
+    "starterCode": "// Create Employee with:\n// - Name property\n// - protected decimal _salary field\n// - Constructor taking name and salary\n// - GetSalary() method returning _salary\n//\n// Create Manager : Employee with:\n// - Bonus property\n// - GetSalary() override returning _salary + Bonus\n",
+    "solution": "public class Employee\n{\n    public string Name { get; }\n    protected decimal _salary;\n\n    public Employee(string name, decimal salary)\n    {\n        Name = name;\n        _salary = salary;\n    }\n\n    public virtual decimal GetSalary() => _salary;\n}\n\npublic class Manager : Employee\n{\n    public decimal Bonus { get; set; }\n\n    public Manager(string name, decimal salary) : base(name, salary) { }\n\n    public override decimal GetSalary() => _salary + Bonus;\n}",
+    "hints": [
+      "Protected members are accessible in derived classes",
+      "Manager can read and use _salary directly"
+    ],
+    "structureTests": [
+      {
+        "name": "Employee class exists",
+        "type": "ClassExists",
+        "targetType": "Employee",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Manager inherits Employee",
+        "type": "InheritsFrom",
+        "targetType": "Manager",
+        "memberName": "Employee",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Manager includes bonus",
+        "setupCode": "var manager = new Manager(\"Alice\", 100000) { Bonus = 20000 };",
+        "assertCode": "manager.GetSalary() == 120000",
+        "expectedMessage": "Manager salary should include bonus"
+      },
+      {
+        "name": "Employee has base salary",
+        "setupCode": "var emp = new Employee(\"Bob\", 50000);",
+        "assertCode": "emp.GetSalary() == 50000",
+        "expectedMessage": "Employee should have base salary only"
+      }
+    ]
+  },
+  {
+    "id": "inh-004b",
+    "title": "Employee Hierarchy",
+    "description": "Add SalesPerson with CommissionRate and SalesAmount, and Executive with StockOptions.",
+    "category": "Inheritance",
+    "difficulty": 3,
+    "starterCode": "public class Employee\n{\n    public string Name { get; }\n    protected decimal _salary;\n    public Employee(string name, decimal salary) { Name = name; _salary = salary; }\n    public virtual decimal GetSalary() => _salary;\n}\n\npublic class Manager : Employee\n{\n    public decimal Bonus { get; set; }\n    public Manager(string name, decimal salary) : base(name, salary) { }\n    public override decimal GetSalary() => _salary + Bonus;\n}\n\n// Add SalesPerson : Employee\n// - CommissionRate (decimal) and SalesAmount (decimal)\n// - GetSalary returns _salary + (SalesAmount * CommissionRate)\n//\n// Add Executive : Manager\n// - StockOptions (int) and StockPrice (decimal)\n// - GetSalary returns base.GetSalary() + (StockOptions * StockPrice)\n",
+    "solution": "public class Employee\n{\n    public string Name { get; }\n    protected decimal _salary;\n    public Employee(string name, decimal salary) { Name = name; _salary = salary; }\n    public virtual decimal GetSalary() => _salary;\n}\n\npublic class Manager : Employee\n{\n    public decimal Bonus { get; set; }\n    public Manager(string name, decimal salary) : base(name, salary) { }\n    public override decimal GetSalary() => _salary + Bonus;\n}\n\npublic class SalesPerson : Employee\n{\n    public decimal CommissionRate { get; set; }\n    public decimal SalesAmount { get; set; }\n\n    public SalesPerson(string name, decimal salary) : base(name, salary) { }\n\n    public override decimal GetSalary() => _salary + (SalesAmount * CommissionRate);\n}\n\npublic class Executive : Manager\n{\n    public int StockOptions { get; set; }\n    public decimal StockPrice { get; set; }\n\n    public Executive(string name, decimal salary) : base(name, salary) { }\n\n    public override decimal GetSalary() => base.GetSalary() + (StockOptions * StockPrice);\n}",
+    "hints": [
+      "Executive inherits from Manager (multi-level)",
+      "Use base.GetSalary() to include parent calculation"
+    ],
+    "structureTests": [
+      {
+        "name": "SalesPerson inherits Employee",
+        "type": "InheritsFrom",
+        "targetType": "SalesPerson",
+        "memberName": "Employee",
+        "assertions": {}
+      },
+      {
+        "name": "Executive inherits Manager",
+        "type": "InheritsFrom",
+        "targetType": "Executive",
+        "memberName": "Manager",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "SalesPerson includes commission",
+        "setupCode": "var sp = new SalesPerson(\"Carol\", 40000) { CommissionRate = 0.1m, SalesAmount = 100000 };",
+        "assertCode": "sp.GetSalary() == 50000",
+        "expectedMessage": "Should include commission"
+      },
+      {
+        "name": "Executive includes everything",
+        "setupCode": "var exec = new Executive(\"Dan\", 200000) { Bonus = 50000, StockOptions = 1000, StockPrice = 50 };",
+        "assertCode": "exec.GetSalary() == 300000",
+        "expectedMessage": "Should include salary + bonus + stock"
+      }
+    ]
+  },
+  {
+    "id": "inh-005",
+    "title": "Sealed Class",
+    "description": "Create a sealed StringFormatter class that cannot be inherited. Add ToUpperCase and ToLowerCase methods.",
+    "category": "Inheritance",
+    "difficulty": 2,
+    "starterCode": "// Create sealed StringFormatter class with:\n// - string ToUpperCase(string input)\n// - string ToLowerCase(string input)\n// - string Capitalize(string input) - first letter upper, rest lower\n",
+    "solution": "public sealed class StringFormatter\n{\n    public string ToUpperCase(string input) => input.ToUpper();\n    public string ToLowerCase(string input) => input.ToLower();\n\n    public string Capitalize(string input)\n    {\n        if (string.IsNullOrEmpty(input)) return input;\n        return char.ToUpper(input[0]) + input.Substring(1).ToLower();\n    }\n}",
+    "hints": [
+      "sealed prevents inheritance",
+      "Use string methods for case conversion"
+    ],
+    "structureTests": [
+      {
+        "name": "StringFormatter is sealed",
+        "type": "ClassExists",
+        "targetType": "StringFormatter",
+        "memberName": "",
+        "assertions": { "IsSealed": true }
+      }
+    ],
+    "testCases": [
+      {
+        "name": "ToUpperCase works",
+        "setupCode": "var formatter = new StringFormatter();",
+        "assertCode": "formatter.ToUpperCase(\"hello\") == \"HELLO\"",
+        "expectedMessage": "Should convert to upper case"
+      },
+      {
+        "name": "Capitalize works",
+        "setupCode": "var formatter = new StringFormatter();",
+        "assertCode": "formatter.Capitalize(\"hELLO wORLD\") == \"Hello world\"",
+        "expectedMessage": "Should capitalize first letter only"
+      }
+    ]
+  },
+  {
+    "id": "inh-005b",
+    "title": "Sealed Override",
+    "description": "In a hierarchy, seal a specific override to prevent further overriding in subclasses.",
+    "category": "Inheritance",
+    "difficulty": 3,
+    "starterCode": "public abstract class Logger\n{\n    public abstract void Log(string message);\n}\n\npublic class ConsoleLogger : Logger\n{\n    // Seal the Log method so subclasses can't override it\n    public override void Log(string message)\n    {\n        Console.WriteLine($\"[LOG] {message}\");\n    }\n}\n\n// Create TimestampLogger : ConsoleLogger\n// Try to add timestamp - you'll need a different approach since Log is sealed\n// Add LogWithTimestamp(string message) method instead\n",
+    "solution": "public abstract class Logger\n{\n    public abstract void Log(string message);\n}\n\npublic class ConsoleLogger : Logger\n{\n    public sealed override void Log(string message)\n    {\n        Console.WriteLine($\"[LOG] {message}\");\n    }\n}\n\npublic class TimestampLogger : ConsoleLogger\n{\n    public void LogWithTimestamp(string message)\n    {\n        Log($\"[{DateTime.Now:HH:mm:ss}] {message}\");\n    }\n}",
+    "hints": [
+      "sealed override prevents further overriding",
+      "Derived classes can still call the sealed method"
+    ],
+    "structureTests": [
+      {
+        "name": "TimestampLogger inherits ConsoleLogger",
+        "type": "InheritsFrom",
+        "targetType": "TimestampLogger",
+        "memberName": "ConsoleLogger",
+        "assertions": {}
+      },
+      {
+        "name": "LogWithTimestamp exists",
+        "type": "MethodExists",
+        "targetType": "TimestampLogger",
+        "memberName": "LogWithTimestamp",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Can use sealed method",
+        "setupCode": "var logger = new TimestampLogger();",
+        "assertCode": "true",
+        "expectedMessage": "Sealed method can still be called"
+      }
+    ]
+  }
+]

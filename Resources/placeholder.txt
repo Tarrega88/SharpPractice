@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder - replace with actual icon file -->
+<!-- For now, comment out ApplicationIcon in csproj or add an .ico file -->

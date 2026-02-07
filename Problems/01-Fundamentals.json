@@ -1,0 +1,517 @@
+[
+  {
+    "id": "fund-001",
+    "title": "Person Class with Full Name",
+    "description": "Create a Person class with FirstName, LastName properties and a GetFullName() method that returns \"FirstName LastName\".",
+    "category": "Fundamentals",
+    "difficulty": 1,
+    "starterCode": "// Create a Person class with:\n// - FirstName property (string)\n// - LastName property (string)\n// - GetFullName() method returning \"FirstName LastName\"\n",
+    "solution": "public class Person\n{\n    public string FirstName { get; set; }\n    public string LastName { get; set; }\n\n    public string GetFullName()\n    {\n        return $\"{FirstName} {LastName}\";\n    }\n}",
+    "hints": [
+      "Use auto-implemented properties with { get; set; }",
+      "String interpolation $\"...\" makes combining strings easy"
+    ],
+    "structureTests": [
+      {
+        "name": "Person class exists",
+        "type": "ClassExists",
+        "targetType": "Person",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "GetFullName method exists",
+        "type": "MethodExists",
+        "targetType": "Person",
+        "memberName": "GetFullName",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "GetFullName returns combined name",
+        "setupCode": "var person = new Person { FirstName = \"John\", LastName = \"Doe\" };",
+        "assertCode": "person.GetFullName() == \"John Doe\"",
+        "expectedMessage": "GetFullName() should return 'FirstName LastName'"
+      }
+    ]
+  },
+  {
+    "id": "fund-001b",
+    "title": "Person with Age Calculation",
+    "description": "Extend Person to include a BirthDate property and a GetAge() method that calculates age in years.",
+    "category": "Fundamentals",
+    "difficulty": 2,
+    "starterCode": "public class Person\n{\n    public string FirstName { get; set; }\n    public string LastName { get; set; }\n    // Add BirthDate property (DateTime)\n    // Add GetAge() method that returns age in years\n\n    public string GetFullName() => $\"{FirstName} {LastName}\";\n}",
+    "solution": "public class Person\n{\n    public string FirstName { get; set; }\n    public string LastName { get; set; }\n    public DateTime BirthDate { get; set; }\n\n    public string GetFullName() => $\"{FirstName} {LastName}\";\n\n    public int GetAge()\n    {\n        var today = DateTime.Today;\n        var age = today.Year - BirthDate.Year;\n        if (BirthDate.Date > today.AddYears(-age)) age--;\n        return age;\n    }\n}",
+    "hints": [
+      "DateTime.Today gives the current date",
+      "Remember to handle birthdays that haven't occurred yet this year"
+    ],
+    "structureTests": [
+      {
+        "name": "GetAge method exists",
+        "type": "MethodExists",
+        "targetType": "Person",
+        "memberName": "GetAge",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "GetAge calculates correctly",
+        "setupCode": "var person = new Person { BirthDate = DateTime.Today.AddYears(-25) };",
+        "assertCode": "person.GetAge() == 25",
+        "expectedMessage": "GetAge should return correct age"
+      }
+    ]
+  },
+  {
+    "id": "fund-001c",
+    "title": "Person with Validation",
+    "description": "Add validation: FirstName and LastName must not be null or empty. Throw ArgumentException in setters.",
+    "category": "Fundamentals",
+    "difficulty": 3,
+    "starterCode": "public class Person\n{\n    private string _firstName;\n    private string _lastName;\n\n    // Add FirstName property with validation (throw if null/empty)\n    // Add LastName property with validation (throw if null/empty)\n\n    public string GetFullName() => $\"{_firstName} {_lastName}\";\n}",
+    "solution": "public class Person\n{\n    private string _firstName = \"\";\n    private string _lastName = \"\";\n\n    public string FirstName\n    {\n        get => _firstName;\n        set => _firstName = string.IsNullOrWhiteSpace(value)\n            ? throw new ArgumentException(\"FirstName cannot be empty\")\n            : value;\n    }\n\n    public string LastName\n    {\n        get => _lastName;\n        set => _lastName = string.IsNullOrWhiteSpace(value)\n            ? throw new ArgumentException(\"LastName cannot be empty\")\n            : value;\n    }\n\n    public string GetFullName() => $\"{_firstName} {_lastName}\";\n}",
+    "hints": [
+      "Use string.IsNullOrWhiteSpace() for validation",
+      "throw new ArgumentException() rejects bad input"
+    ],
+    "structureTests": [
+      {
+        "name": "FirstName property exists",
+        "type": "PropertyExists",
+        "targetType": "Person",
+        "memberName": "FirstName",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Valid names work",
+        "setupCode": "var person = new Person { FirstName = \"John\", LastName = \"Doe\" };",
+        "assertCode": "person.GetFullName() == \"John Doe\"",
+        "expectedMessage": "Valid names should work"
+      },
+      {
+        "name": "Empty FirstName throws",
+        "setupCode": "try { var p = new Person(); p.FirstName = \"\"; } catch (ArgumentException) { }",
+        "assertCode": "true",
+        "expectedMessage": "Empty name should throw"
+      }
+    ]
+  },
+  {
+    "id": "fund-002",
+    "title": "Rectangle with Constructor",
+    "description": "Create a Rectangle class with Width, Height properties and a constructor that accepts both values.",
+    "category": "Fundamentals",
+    "difficulty": 1,
+    "starterCode": "// Create a Rectangle class with:\n// - Width property (double)\n// - Height property (double)\n// - Constructor that takes width and height parameters\n",
+    "solution": "public class Rectangle\n{\n    public double Width { get; set; }\n    public double Height { get; set; }\n\n    public Rectangle(double width, double height)\n    {\n        Width = width;\n        Height = height;\n    }\n}",
+    "hints": [
+      "Constructor parameters are passed in the parentheses",
+      "Assign parameter values to the properties inside the constructor"
+    ],
+    "structureTests": [
+      {
+        "name": "Rectangle class exists",
+        "type": "ClassExists",
+        "targetType": "Rectangle",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Constructor sets values",
+        "setupCode": "var rect = new Rectangle(5, 10);",
+        "assertCode": "rect.Width == 5 && rect.Height == 10",
+        "expectedMessage": "Constructor should set Width and Height"
+      }
+    ]
+  },
+  {
+    "id": "fund-002b",
+    "title": "Rectangle with Multiple Constructors",
+    "description": "Add a parameterless constructor (defaults to 1x1) and a single-parameter constructor for squares.",
+    "category": "Fundamentals",
+    "difficulty": 2,
+    "starterCode": "public class Rectangle\n{\n    public double Width { get; set; }\n    public double Height { get; set; }\n\n    public Rectangle(double width, double height)\n    {\n        Width = width;\n        Height = height;\n    }\n\n    // Add: parameterless constructor (1x1)\n    // Add: single-param constructor for squares\n}",
+    "solution": "public class Rectangle\n{\n    public double Width { get; set; }\n    public double Height { get; set; }\n\n    public Rectangle() : this(1, 1) { }\n\n    public Rectangle(double size) : this(size, size) { }\n\n    public Rectangle(double width, double height)\n    {\n        Width = width;\n        Height = height;\n    }\n}",
+    "hints": [
+      "Use : this(...) to call another constructor",
+      "Constructor chaining reduces code duplication"
+    ],
+    "structureTests": [
+      {
+        "name": "Rectangle class exists",
+        "type": "ClassExists",
+        "targetType": "Rectangle",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Parameterless constructor works",
+        "setupCode": "var rect = new Rectangle();",
+        "assertCode": "rect.Width == 1 && rect.Height == 1",
+        "expectedMessage": "Default should be 1x1"
+      },
+      {
+        "name": "Square constructor works",
+        "setupCode": "var rect = new Rectangle(5);",
+        "assertCode": "rect.Width == 5 && rect.Height == 5",
+        "expectedMessage": "Single param should create square"
+      }
+    ]
+  },
+  {
+    "id": "fund-002c",
+    "title": "Rectangle with Factory Methods",
+    "description": "Add static factory methods: CreateSquare(size) and CreateFromArea(area, aspectRatio).",
+    "category": "Fundamentals",
+    "difficulty": 3,
+    "starterCode": "public class Rectangle\n{\n    public double Width { get; }\n    public double Height { get; }\n\n    public Rectangle(double width, double height)\n    {\n        Width = width;\n        Height = height;\n    }\n\n    // Add static Rectangle CreateSquare(double size)\n    // Add static Rectangle CreateFromArea(double area, double aspectRatio)\n    //   aspectRatio = width/height, so width = sqrt(area * aspectRatio)\n}",
+    "solution": "public class Rectangle\n{\n    public double Width { get; }\n    public double Height { get; }\n\n    public Rectangle(double width, double height)\n    {\n        Width = width;\n        Height = height;\n    }\n\n    public static Rectangle CreateSquare(double size)\n    {\n        return new Rectangle(size, size);\n    }\n\n    public static Rectangle CreateFromArea(double area, double aspectRatio)\n    {\n        var width = Math.Sqrt(area * aspectRatio);\n        var height = area / width;\n        return new Rectangle(width, height);\n    }\n}",
+    "hints": [
+      "Static methods are called on the class: Rectangle.CreateSquare(5)",
+      "For area with aspect ratio: width² = area * aspectRatio"
+    ],
+    "structureTests": [
+      {
+        "name": "CreateSquare method exists",
+        "type": "MethodExists",
+        "targetType": "Rectangle",
+        "memberName": "CreateSquare",
+        "assertions": { "IsStatic": true }
+      }
+    ],
+    "testCases": [
+      {
+        "name": "CreateSquare works",
+        "setupCode": "var rect = Rectangle.CreateSquare(4);",
+        "assertCode": "rect.Width == 4 && rect.Height == 4",
+        "expectedMessage": "CreateSquare should create square"
+      },
+      {
+        "name": "CreateFromArea works",
+        "setupCode": "var rect = Rectangle.CreateFromArea(100, 4);",
+        "assertCode": "Math.Abs(rect.Width * rect.Height - 100) < 0.001 && Math.Abs(rect.Width / rect.Height - 4) < 0.001",
+        "expectedMessage": "CreateFromArea should have correct area and ratio"
+      }
+    ]
+  },
+  {
+    "id": "fund-003",
+    "title": "Calculator Method Overloading",
+    "description": "Create a Calculator class with an Add method overloaded to accept 2. 3, or 4 integers.",
+    "category": "Fundamentals",
+    "difficulty": 1,
+    "starterCode": "// Create a Calculator class with Add method overloads:\n// - Add(int a, int b)\n// - Add(int a, int b, int c)\n// - Add(int a, int b, int c, int d)\n",
+    "solution": "public class Calculator\n{\n    public int Add(int a, int b) => a + b;\n    public int Add(int a, int b, int c) => a + b + c;\n    public int Add(int a, int b, int c, int d) => a + b + c + d;\n}",
+    "hints": [
+      "Same method name, different parameters = overloading",
+      "Expression-bodied methods use => for simple returns"
+    ],
+    "structureTests": [
+      {
+        "name": "Calculator class exists",
+        "type": "ClassExists",
+        "targetType": "Calculator",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Add with 2 params",
+        "setupCode": "var calc = new Calculator();",
+        "assertCode": "calc.Add(2, 3) == 5",
+        "expectedMessage": "Add(2,3) should return 5"
+      },
+      {
+        "name": "Add with 4 params",
+        "setupCode": "var calc = new Calculator();",
+        "assertCode": "calc.Add(1, 2, 3, 4) == 10",
+        "expectedMessage": "Add(1,2,3,4) should return 10"
+      }
+    ]
+  },
+  {
+    "id": "fund-003b",
+    "title": "Calculator with Params Array",
+    "description": "Replace the overloads with a single Add method that uses params to accept any number of integers.",
+    "category": "Fundamentals",
+    "difficulty": 2,
+    "starterCode": "public class Calculator\n{\n    // Replace with single Add method using params int[]\n    public int Add(int a, int b) => a + b;\n    public int Add(int a, int b, int c) => a + b + c;\n    public int Add(int a, int b, int c, int d) => a + b + c + d;\n}",
+    "solution": "public class Calculator\n{\n    public int Add(params int[] numbers)\n    {\n        return numbers.Sum();\n    }\n}",
+    "hints": [
+      "params allows variable number of arguments",
+      "LINQ's Sum() method adds all elements"
+    ],
+    "structureTests": [
+      {
+        "name": "Add method exists",
+        "type": "MethodExists",
+        "targetType": "Calculator",
+        "memberName": "Add",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Add with 2 params",
+        "setupCode": "var calc = new Calculator();",
+        "assertCode": "calc.Add(2, 3) == 5",
+        "expectedMessage": "Should handle 2 params"
+      },
+      {
+        "name": "Add with many params",
+        "setupCode": "var calc = new Calculator();",
+        "assertCode": "calc.Add(1, 2, 3, 4, 5, 6) == 21",
+        "expectedMessage": "Should handle any number of params"
+      }
+    ]
+  },
+  {
+    "id": "fund-003c",
+    "title": "Generic Calculator",
+    "description": "Make Calculator generic so it works with any numeric type using INumber<T>.",
+    "category": "Fundamentals",
+    "difficulty": 4,
+    "starterCode": "using System.Numerics;\n\n// Create Calculator<T> where T : INumber<T>\n// Add method should work with any numeric type\n",
+    "solution": "using System.Numerics;\n\npublic class Calculator<T> where T : INumber<T>\n{\n    public T Add(params T[] numbers)\n    {\n        T result = T.Zero;\n        foreach (var n in numbers)\n            result += n;\n        return result;\n    }\n}",
+    "hints": [
+      "INumber<T> is from System.Numerics (.NET 7+)",
+      "T.Zero gives the zero value for any numeric type"
+    ],
+    "structureTests": [
+      {
+        "name": "Calculator class exists",
+        "type": "ClassExists",
+        "targetType": "Calculator`1",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Works with int",
+        "setupCode": "var calc = new Calculator<int>();",
+        "assertCode": "calc.Add(1, 2, 3) == 6",
+        "expectedMessage": "Should work with int"
+      },
+      {
+        "name": "Works with double",
+        "setupCode": "var calc = new Calculator<double>();",
+        "assertCode": "Math.Abs(calc.Add(1.5, 2.5) - 4.0) < 0.001",
+        "expectedMessage": "Should work with double"
+      }
+    ]
+  },
+  {
+    "id": "fund-004",
+    "title": "Static Counter",
+    "description": "Create a Counter class with a static Count property that tracks how many instances have been created.",
+    "category": "Fundamentals",
+    "difficulty": 1,
+    "starterCode": "// Create a Counter class with:\n// - static int Count property\n// - Constructor that increments Count\n",
+    "solution": "public class Counter\n{\n    public static int Count { get; private set; }\n\n    public Counter()\n    {\n        Count++;\n    }\n}",
+    "hints": [
+      "Static members belong to the class, not instances",
+      "Increment Count in the constructor"
+    ],
+    "structureTests": [
+      {
+        "name": "Counter class exists",
+        "type": "ClassExists",
+        "targetType": "Counter",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Count property exists",
+        "type": "PropertyExists",
+        "targetType": "Counter",
+        "memberName": "Count",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Count increments",
+        "setupCode": "var start = Counter.Count; new Counter(); new Counter();",
+        "assertCode": "Counter.Count == start + 2",
+        "expectedMessage": "Creating instances should increment Count"
+      }
+    ]
+  },
+  {
+    "id": "fund-004b",
+    "title": "Singleton Pattern",
+    "description": "Convert Counter to a Singleton: only one instance can exist, accessed via Counter.Instance.",
+    "category": "Fundamentals",
+    "difficulty": 3,
+    "starterCode": "// Create Counter as a Singleton:\n// - Private constructor\n// - Static Instance property (lazy creation)\n// - int Value property\n// - Increment() and Reset() methods\n",
+    "solution": "public class Counter\n{\n    private static Counter? _instance;\n    private static readonly object _lock = new();\n\n    public static Counter Instance\n    {\n        get\n        {\n            if (_instance == null)\n            {\n                lock (_lock)\n                {\n                    _instance ??= new Counter();\n                }\n            }\n            return _instance;\n        }\n    }\n\n    public int Value { get; private set; }\n\n    private Counter() { }\n\n    public void Increment() => Value++;\n    public void Reset() => Value = 0;\n}",
+    "hints": [
+      "Private constructor prevents external instantiation",
+      "Thread-safe lazy initialization uses lock"
+    ],
+    "structureTests": [
+      {
+        "name": "Instance property exists",
+        "type": "PropertyExists",
+        "targetType": "Counter",
+        "memberName": "Instance",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Same instance returned",
+        "setupCode": "var a = Counter.Instance; var b = Counter.Instance;",
+        "assertCode": "ReferenceEquals(a, b)",
+        "expectedMessage": "Instance should always return same object"
+      },
+      {
+        "name": "Increment works",
+        "setupCode": "Counter.Instance.Reset(); Counter.Instance.Increment(); Counter.Instance.Increment();",
+        "assertCode": "Counter.Instance.Value == 2",
+        "expectedMessage": "Increment should increase Value"
+      }
+    ]
+  },
+  {
+    "id": "fund-005",
+    "title": "Calculated Property",
+    "description": "Create a Circle class with Radius property and a read-only Area property that calculates π*r².",
+    "category": "Fundamentals",
+    "difficulty": 1,
+    "starterCode": "// Create a Circle class with:\n// - Radius property (double)\n// - Area property (read-only, calculated as Math.PI * Radius * Radius)\n",
+    "solution": "public class Circle\n{\n    public double Radius { get; set; }\n    public double Area => Math.PI * Radius * Radius;\n}",
+    "hints": [
+      "Expression-bodied properties: public double Area => ...",
+      "This creates a read-only calculated property"
+    ],
+    "structureTests": [
+      {
+        "name": "Circle class exists",
+        "type": "ClassExists",
+        "targetType": "Circle",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Area property exists",
+        "type": "PropertyExists",
+        "targetType": "Circle",
+        "memberName": "Area",
+        "assertions": { "CanRead": true, "CanWrite": false }
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Area calculates correctly",
+        "setupCode": "var circle = new Circle { Radius = 5 };",
+        "assertCode": "Math.Abs(circle.Area - Math.PI * 25) < 0.001",
+        "expectedMessage": "Area should be π * r²"
+      }
+    ]
+  },
+  {
+    "id": "fund-005b",
+    "title": "Circle with Circumference and Diameter",
+    "description": "Add Diameter and Circumference calculated properties, plus a constructor.",
+    "category": "Fundamentals",
+    "difficulty": 2,
+    "starterCode": "public class Circle\n{\n    public double Radius { get; }\n    public double Area => Math.PI * Radius * Radius;\n\n    // Add constructor taking radius\n    // Add Diameter property (2 * radius)\n    // Add Circumference property (2 * π * radius)\n}",
+    "solution": "public class Circle\n{\n    public double Radius { get; }\n    public double Area => Math.PI * Radius * Radius;\n    public double Diameter => 2 * Radius;\n    public double Circumference => 2 * Math.PI * Radius;\n\n    public Circle(double radius)\n    {\n        Radius = radius;\n    }\n}",
+    "hints": [
+      "All properties derive from Radius",
+      "Constructor makes the class immutable"
+    ],
+    "structureTests": [
+      {
+        "name": "Diameter property exists",
+        "type": "PropertyExists",
+        "targetType": "Circle",
+        "memberName": "Diameter",
+        "assertions": { "CanRead": true }
+      },
+      {
+        "name": "Circumference property exists",
+        "type": "PropertyExists",
+        "targetType": "Circle",
+        "memberName": "Circumference",
+        "assertions": { "CanRead": true }
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Diameter correct",
+        "setupCode": "var c = new Circle(5);",
+        "assertCode": "c.Diameter == 10",
+        "expectedMessage": "Diameter should be 2*radius"
+      },
+      {
+        "name": "Circumference correct",
+        "setupCode": "var c = new Circle(5);",
+        "assertCode": "Math.Abs(c.Circumference - 2 * Math.PI * 5) < 0.001",
+        "expectedMessage": "Circumference should be 2πr"
+      }
+    ]
+  },
+  {
+    "id": "fund-005c",
+    "title": "Circle Operations",
+    "description": "Add methods: Scale(factor), IntersectsWith(other), and static FromArea(area).",
+    "category": "Fundamentals",
+    "difficulty": 3,
+    "starterCode": "public class Circle\n{\n    public double Radius { get; }\n    public double Area => Math.PI * Radius * Radius;\n    public double CenterX { get; }\n    public double CenterY { get; }\n\n    public Circle(double radius, double centerX = 0, double centerY = 0)\n    {\n        Radius = radius;\n        CenterX = centerX;\n        CenterY = centerY;\n    }\n\n    // Add Circle Scale(double factor) - returns new Circle with scaled radius\n    // Add bool IntersectsWith(Circle other) - true if circles overlap\n    // Add static Circle FromArea(double area) - creates circle with given area\n}",
+    "solution": "public class Circle\n{\n    public double Radius { get; }\n    public double Area => Math.PI * Radius * Radius;\n    public double CenterX { get; }\n    public double CenterY { get; }\n\n    public Circle(double radius, double centerX = 0, double centerY = 0)\n    {\n        Radius = radius;\n        CenterX = centerX;\n        CenterY = centerY;\n    }\n\n    public Circle Scale(double factor)\n    {\n        return new Circle(Radius * factor, CenterX, CenterY);\n    }\n\n    public bool IntersectsWith(Circle other)\n    {\n        var dx = CenterX - other.CenterX;\n        var dy = CenterY - other.CenterY;\n        var distance = Math.Sqrt(dx * dx + dy * dy);\n        return distance < Radius + other.Radius;\n    }\n\n    public static Circle FromArea(double area)\n    {\n        return new Circle(Math.Sqrt(area / Math.PI));\n    }\n}",
+    "hints": [
+      "Scale returns a new Circle (immutability)",
+      "Distance formula: sqrt((x2-x1)² + (y2-y1)²)"
+    ],
+    "structureTests": [
+      {
+        "name": "Scale method exists",
+        "type": "MethodExists",
+        "targetType": "Circle",
+        "memberName": "Scale",
+        "assertions": {}
+      },
+      {
+        "name": "IntersectsWith method exists",
+        "type": "MethodExists",
+        "targetType": "Circle",
+        "memberName": "IntersectsWith",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Scale works",
+        "setupCode": "var c = new Circle(5);",
+        "assertCode": "c.Scale(2).Radius == 10",
+        "expectedMessage": "Scale should multiply radius"
+      },
+      {
+        "name": "Intersects detects overlap",
+        "setupCode": "var a = new Circle(5, 0, 0); var b = new Circle(5, 8, 0);",
+        "assertCode": "a.IntersectsWith(b) == true",
+        "expectedMessage": "Circles 8 apart with radius 5 each should intersect"
+      },
+      {
+        "name": "FromArea works",
+        "setupCode": "var c = Circle.FromArea(Math.PI * 25);",
+        "assertCode": "Math.Abs(c.Radius - 5) < 0.001",
+        "expectedMessage": "FromArea should calculate correct radius"
+      }
+    ]
+  }
+]

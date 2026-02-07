@@ -1,0 +1,382 @@
+[
+  {
+    "id": "comp-001",
+    "title": "Basic Composition",
+    "description": "Create an Engine class and a Car class that HAS an Engine. Car delegates Start() to its engine.",
+    "category": "Composition",
+    "difficulty": 1,
+    "starterCode": "// Create Engine with string Start() returning \"Engine started\"\n// Create Car with:\n// - Engine property\n// - Constructor taking Engine\n// - string Start() that delegates to engine\n",
+    "solution": "public class Engine\n{\n    public string Start() => \"Engine started\";\n}\n\npublic class Car\n{\n    public Engine Engine { get; }\n\n    public Car(Engine engine)\n    {\n        Engine = engine;\n    }\n\n    public string Start() => Engine.Start();\n}",
+    "hints": [
+      "Composition: Car HAS-A Engine",
+      "Delegation: Car.Start() calls Engine.Start()"
+    ],
+    "structureTests": [
+      {
+        "name": "Engine class exists",
+        "type": "ClassExists",
+        "targetType": "Engine",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Car class exists",
+        "type": "ClassExists",
+        "targetType": "Car",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Car starts via engine",
+        "setupCode": "var car = new Car(new Engine());",
+        "assertCode": "car.Start() == \"Engine started\"",
+        "expectedMessage": "Car should delegate to Engine"
+      }
+    ]
+  },
+  {
+    "id": "comp-001b",
+    "title": "Multiple Components",
+    "description": "Add Transmission and Wheels components to Car. Each contributes to a GetStatus() method.",
+    "category": "Composition",
+    "difficulty": 2,
+    "starterCode": "public class Engine { public bool IsRunning { get; set; } }\npublic class Transmission { public string Gear { get; set; } = \"Park\"; }\npublic class Wheels { public int Count { get; } = 4; }\n\n// Create Car with all three components\n// Add GetStatus() returning \"{Engine.IsRunning}, {Transmission.Gear}, {Wheels.Count} wheels\"\n",
+    "solution": "public class Engine { public bool IsRunning { get; set; } }\npublic class Transmission { public string Gear { get; set; } = \"Park\"; }\npublic class Wheels { public int Count { get; } = 4; }\n\npublic class Car\n{\n    public Engine Engine { get; }\n    public Transmission Transmission { get; }\n    public Wheels Wheels { get; }\n\n    public Car(Engine engine, Transmission transmission, Wheels wheels)\n    {\n        Engine = engine;\n        Transmission = transmission;\n        Wheels = wheels;\n    }\n\n    public string GetStatus()\n    {\n        var running = Engine.IsRunning ? \"Running\" : \"Stopped\";\n        return $\"{running}, {Transmission.Gear}, {Wheels.Count} wheels\";\n    }\n}",
+    "hints": [
+      "Each component handles its own responsibility",
+      "Car composes them together"
+    ],
+    "structureTests": [
+      {
+        "name": "GetStatus exists",
+        "type": "MethodExists",
+        "targetType": "Car",
+        "memberName": "GetStatus",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Status combines all components",
+        "setupCode": "var car = new Car(new Engine { IsRunning = true }, new Transmission { Gear = \"Drive\" }, new Wheels());",
+        "assertCode": "car.GetStatus() == \"Running, Drive, 4 wheels\"",
+        "expectedMessage": "Should combine all component states"
+      }
+    ]
+  },
+  {
+    "id": "comp-002",
+    "title": "Dependency Injection",
+    "description": "Create an ILogger interface and a NotificationService that receives ILogger through constructor.",
+    "category": "Composition",
+    "difficulty": 2,
+    "starterCode": "// Create ILogger with void Log(string message)\n// Create ConsoleLogger : ILogger\n// Create NotificationService that:\n// - Takes ILogger in constructor\n// - Has Send(string message) that logs \"Sending: {message}\"\n",
+    "solution": "public interface ILogger\n{\n    void Log(string message);\n}\n\npublic class ConsoleLogger : ILogger\n{\n    public List<string> Logs { get; } = new();\n    public void Log(string message) => Logs.Add(message);\n}\n\npublic class NotificationService\n{\n    private readonly ILogger _logger;\n\n    public NotificationService(ILogger logger)\n    {\n        _logger = logger;\n    }\n\n    public void Send(string message)\n    {\n        _logger.Log($\"Sending: {message}\");\n    }\n}",
+    "hints": [
+      "Depend on abstraction (ILogger), not concrete class",
+      "Constructor injection makes dependencies explicit"
+    ],
+    "structureTests": [
+      {
+        "name": "ILogger interface exists",
+        "type": "ClassExists",
+        "targetType": "ILogger",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "NotificationService exists",
+        "type": "ClassExists",
+        "targetType": "NotificationService",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Uses injected logger",
+        "setupCode": "var logger = new ConsoleLogger(); var service = new NotificationService(logger); service.Send(\"Hello\");",
+        "assertCode": "logger.Logs.Count == 1 && logger.Logs[0].Contains(\"Hello\")",
+        "expectedMessage": "Should use the injected logger"
+      }
+    ]
+  },
+  {
+    "id": "comp-002b",
+    "title": "Multiple Dependencies",
+    "description": "Add IEmailSender and ITemplateEngine dependencies to NotificationService.",
+    "category": "Composition",
+    "difficulty": 3,
+    "starterCode": "public interface ILogger { void Log(string message); }\npublic interface IEmailSender { void Send(string to, string body); }\npublic interface ITemplateEngine { string Render(string template, object data); }\n\n// Create NotificationService with all three dependencies\n// Add SendNotification(string to, string template, object data) that:\n// 1. Logs \"Rendering template\"\n// 2. Renders template with data\n// 3. Sends email\n// 4. Logs \"Notification sent to {to}\"\n",
+    "solution": "public interface ILogger { void Log(string message); }\npublic interface IEmailSender { void Send(string to, string body); }\npublic interface ITemplateEngine { string Render(string template, object data); }\n\npublic class NotificationService\n{\n    private readonly ILogger _logger;\n    private readonly IEmailSender _emailSender;\n    private readonly ITemplateEngine _templateEngine;\n\n    public NotificationService(ILogger logger, IEmailSender emailSender, ITemplateEngine templateEngine)\n    {\n        _logger = logger;\n        _emailSender = emailSender;\n        _templateEngine = templateEngine;\n    }\n\n    public void SendNotification(string to, string template, object data)\n    {\n        _logger.Log(\"Rendering template\");\n        var body = _templateEngine.Render(template, data);\n        _emailSender.Send(to, body);\n        _logger.Log($\"Notification sent to {to}\");\n    }\n}",
+    "hints": [
+      "Each dependency handles one concern",
+      "NotificationService orchestrates them"
+    ],
+    "structureTests": [
+      {
+        "name": "SendNotification exists",
+        "type": "MethodExists",
+        "targetType": "NotificationService",
+        "memberName": "SendNotification",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Orchestrates all dependencies",
+        "setupCode": "",
+        "assertCode": "typeof(NotificationService).GetConstructors()[0].GetParameters().Length == 3",
+        "expectedMessage": "Should have 3 dependencies"
+      }
+    ]
+  },
+  {
+    "id": "comp-003",
+    "title": "Strategy Pattern",
+    "description": "Create an IPaymentStrategy interface and ShoppingCart that uses it to process payments.",
+    "category": "Composition",
+    "difficulty": 2,
+    "starterCode": "// Create IPaymentStrategy with string Pay(decimal amount)\n// Create CreditCardPayment : IPaymentStrategy\n// Create PayPalPayment : IPaymentStrategy\n// Create ShoppingCart with:\n// - decimal Total property\n// - string Checkout(IPaymentStrategy strategy)\n",
+    "solution": "public interface IPaymentStrategy\n{\n    string Pay(decimal amount);\n}\n\npublic class CreditCardPayment : IPaymentStrategy\n{\n    public string Pay(decimal amount) => $\"Paid ${amount} with credit card\";\n}\n\npublic class PayPalPayment : IPaymentStrategy\n{\n    public string Pay(decimal amount) => $\"Paid ${amount} via PayPal\";\n}\n\npublic class ShoppingCart\n{\n    public decimal Total { get; set; }\n\n    public string Checkout(IPaymentStrategy strategy)\n    {\n        return strategy.Pay(Total);\n    }\n}",
+    "hints": [
+      "Strategy pattern: algorithm selected at runtime",
+      "Cart doesn't know which payment method until checkout"
+    ],
+    "structureTests": [
+      {
+        "name": "IPaymentStrategy exists",
+        "type": "ClassExists",
+        "targetType": "IPaymentStrategy",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "ShoppingCart exists",
+        "type": "ClassExists",
+        "targetType": "ShoppingCart",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Can use different strategies",
+        "setupCode": "var cart = new ShoppingCart { Total = 100 };",
+        "assertCode": "cart.Checkout(new CreditCardPayment()).Contains(\"credit card\") && cart.Checkout(new PayPalPayment()).Contains(\"PayPal\")",
+        "expectedMessage": "Should work with any payment strategy"
+      }
+    ]
+  },
+  {
+    "id": "comp-003b",
+    "title": "Strategy with State",
+    "description": "Add strategies that maintain state: LoyaltyPointsPayment that tracks points used.",
+    "category": "Composition",
+    "difficulty": 3,
+    "starterCode": "public interface IPaymentStrategy { string Pay(decimal amount); }\n\n// Create LoyaltyPointsPayment : IPaymentStrategy\n// - Constructor takes availablePoints (int), each point = $0.01\n// - Pay uses points if available, returns amount paid and remaining\n// - Track PointsUsed and RemainingPoints properties\n\n// Create SplitPayment : IPaymentStrategy\n// - Constructor takes two IPaymentStrategy and split ratio\n// - Splits payment between them\n",
+    "solution": "public interface IPaymentStrategy { string Pay(decimal amount); }\n\npublic class LoyaltyPointsPayment : IPaymentStrategy\n{\n    public int AvailablePoints { get; private set; }\n    public int PointsUsed { get; private set; }\n    public int RemainingPoints => AvailablePoints - PointsUsed;\n\n    public LoyaltyPointsPayment(int availablePoints)\n    {\n        AvailablePoints = availablePoints;\n    }\n\n    public string Pay(decimal amount)\n    {\n        var pointsNeeded = (int)(amount * 100);\n        PointsUsed = Math.Min(pointsNeeded, AvailablePoints);\n        var amountPaid = PointsUsed * 0.01m;\n        return $\"Paid ${amountPaid} using {PointsUsed} points ({RemainingPoints} remaining)\";\n    }\n}\n\npublic class SplitPayment : IPaymentStrategy\n{\n    private readonly IPaymentStrategy _first;\n    private readonly IPaymentStrategy _second;\n    private readonly decimal _firstRatio;\n\n    public SplitPayment(IPaymentStrategy first, IPaymentStrategy second, decimal firstRatio)\n    {\n        _first = first;\n        _second = second;\n        _firstRatio = firstRatio;\n    }\n\n    public string Pay(decimal amount)\n    {\n        var firstAmount = amount * _firstRatio;\n        var secondAmount = amount - firstAmount;\n        return $\"{_first.Pay(firstAmount)} + {_second.Pay(secondAmount)}\";\n    }\n}",
+    "hints": [
+      "Strategies can have their own state",
+      "SplitPayment composes two strategies"
+    ],
+    "structureTests": [
+      {
+        "name": "LoyaltyPointsPayment exists",
+        "type": "ClassExists",
+        "targetType": "LoyaltyPointsPayment",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "SplitPayment exists",
+        "type": "ClassExists",
+        "targetType": "SplitPayment",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Loyalty points tracked",
+        "setupCode": "var loyalty = new LoyaltyPointsPayment(5000); loyalty.Pay(30);",
+        "assertCode": "loyalty.PointsUsed == 3000 && loyalty.RemainingPoints == 2000",
+        "expectedMessage": "Should track points used"
+      }
+    ]
+  },
+  {
+    "id": "comp-004",
+    "title": "Decorator Pattern",
+    "description": "Create an IMessage interface and decorators that add functionality to messages.",
+    "category": "Composition",
+    "difficulty": 3,
+    "starterCode": "// Create IMessage with string GetContent()\n// Create SimpleMessage : IMessage with content from constructor\n// Create EncryptedMessage : IMessage decorator that reverses the content\n// Create TimestampedMessage : IMessage decorator that prepends timestamp\n",
+    "solution": "public interface IMessage\n{\n    string GetContent();\n}\n\npublic class SimpleMessage : IMessage\n{\n    private readonly string _content;\n    public SimpleMessage(string content) => _content = content;\n    public string GetContent() => _content;\n}\n\npublic class EncryptedMessage : IMessage\n{\n    private readonly IMessage _inner;\n    public EncryptedMessage(IMessage inner) => _inner = inner;\n    public string GetContent() => new string(_inner.GetContent().Reverse().ToArray());\n}\n\npublic class TimestampedMessage : IMessage\n{\n    private readonly IMessage _inner;\n    private readonly DateTime _timestamp;\n\n    public TimestampedMessage(IMessage inner)\n    {\n        _inner = inner;\n        _timestamp = DateTime.Now;\n    }\n\n    public string GetContent() => $\"[{_timestamp:HH:mm:ss}] {_inner.GetContent()}\";\n}",
+    "hints": [
+      "Decorators wrap another IMessage",
+      "Each decorator adds functionality without changing original"
+    ],
+    "structureTests": [
+      {
+        "name": "IMessage exists",
+        "type": "ClassExists",
+        "targetType": "IMessage",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "EncryptedMessage exists",
+        "type": "ClassExists",
+        "targetType": "EncryptedMessage",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Decorators can be stacked",
+        "setupCode": "IMessage msg = new SimpleMessage(\"Hello\"); msg = new EncryptedMessage(msg);",
+        "assertCode": "msg.GetContent() == \"olleH\"",
+        "expectedMessage": "Encrypted should reverse"
+      },
+      {
+        "name": "Multiple decorators",
+        "setupCode": "IMessage msg = new TimestampedMessage(new EncryptedMessage(new SimpleMessage(\"Hi\")));",
+        "assertCode": "msg.GetContent().Contains(\"iH\") && msg.GetContent().Contains(\"[\")",
+        "expectedMessage": "Should have timestamp and encryption"
+      }
+    ]
+  },
+  {
+    "id": "comp-004b",
+    "title": "Decorator with Configuration",
+    "description": "Create configurable decorators: CompressedMessage and PriorityMessage with levels.",
+    "category": "Composition",
+    "difficulty": 3,
+    "starterCode": "public interface IMessage { string GetContent(); }\npublic class SimpleMessage : IMessage { private readonly string _c; public SimpleMessage(string c) => _c = c; public string GetContent() => _c; }\n\n// Create CompressedMessage : IMessage\n// - Removes all spaces from content\n\n// Create PriorityMessage : IMessage\n// - Constructor takes priority level (1-5)\n// - Prepends [P{level}] to content\n// - Has Priority property\n",
+    "solution": "public interface IMessage { string GetContent(); }\npublic class SimpleMessage : IMessage { private readonly string _c; public SimpleMessage(string c) => _c = c; public string GetContent() => _c; }\n\npublic class CompressedMessage : IMessage\n{\n    private readonly IMessage _inner;\n    public CompressedMessage(IMessage inner) => _inner = inner;\n    public string GetContent() => _inner.GetContent().Replace(\" \", \"\");\n}\n\npublic class PriorityMessage : IMessage\n{\n    private readonly IMessage _inner;\n    public int Priority { get; }\n\n    public PriorityMessage(IMessage inner, int priority)\n    {\n        _inner = inner;\n        Priority = Math.Clamp(priority, 1, 5);\n    }\n\n    public string GetContent() => $\"[P{Priority}] {_inner.GetContent()}\";\n}",
+    "hints": [
+      "Decorators can accept configuration",
+      "Math.Clamp keeps value in range"
+    ],
+    "structureTests": [
+      {
+        "name": "CompressedMessage exists",
+        "type": "ClassExists",
+        "targetType": "CompressedMessage",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "PriorityMessage exists",
+        "type": "ClassExists",
+        "targetType": "PriorityMessage",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Compression removes spaces",
+        "setupCode": "IMessage msg = new CompressedMessage(new SimpleMessage(\"Hello World\"));",
+        "assertCode": "msg.GetContent() == \"HelloWorld\"",
+        "expectedMessage": "Should remove spaces"
+      },
+      {
+        "name": "Priority adds prefix",
+        "setupCode": "var msg = new PriorityMessage(new SimpleMessage(\"Urgent\"), 1);",
+        "assertCode": "msg.GetContent() == \"[P1] Urgent\" && msg.Priority == 1",
+        "expectedMessage": "Should have priority prefix"
+      }
+    ]
+  },
+  {
+    "id": "comp-005",
+    "title": "Composite Pattern",
+    "description": "Create an IFileSystemItem interface with GetSize(). Implement File and Directory (which contains items).",
+    "category": "Composition",
+    "difficulty": 3,
+    "starterCode": "// Create IFileSystemItem with:\n// - string Name { get; }\n// - long GetSize()\n\n// Create File : IFileSystemItem with size from constructor\n// Create Directory : IFileSystemItem that:\n// - Contains List of IFileSystemItem\n// - GetSize() returns sum of all items' sizes\n// - Has Add(IFileSystemItem) method\n",
+    "solution": "public interface IFileSystemItem\n{\n    string Name { get; }\n    long GetSize();\n}\n\npublic class File : IFileSystemItem\n{\n    public string Name { get; }\n    private readonly long _size;\n\n    public File(string name, long size)\n    {\n        Name = name;\n        _size = size;\n    }\n\n    public long GetSize() => _size;\n}\n\npublic class Directory : IFileSystemItem\n{\n    private readonly List<IFileSystemItem> _items = new();\n\n    public string Name { get; }\n\n    public Directory(string name) => Name = name;\n\n    public void Add(IFileSystemItem item) => _items.Add(item);\n\n    public long GetSize() => _items.Sum(i => i.GetSize());\n\n    public IReadOnlyList<IFileSystemItem> Items => _items;\n}",
+    "hints": [
+      "Composite treats individual objects and compositions uniformly",
+      "Directory.GetSize() recursively sums children"
+    ],
+    "structureTests": [
+      {
+        "name": "IFileSystemItem exists",
+        "type": "ClassExists",
+        "targetType": "IFileSystemItem",
+        "memberName": "",
+        "assertions": {}
+      },
+      {
+        "name": "Directory exists",
+        "type": "ClassExists",
+        "targetType": "Directory",
+        "memberName": "",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Directory sums file sizes",
+        "setupCode": "var dir = new Directory(\"root\"); dir.Add(new File(\"a.txt\", 100)); dir.Add(new File(\"b.txt\", 200));",
+        "assertCode": "dir.GetSize() == 300",
+        "expectedMessage": "Should sum all files"
+      },
+      {
+        "name": "Nested directories work",
+        "setupCode": "var root = new Directory(\"root\"); var sub = new Directory(\"sub\"); sub.Add(new File(\"a.txt\", 100)); root.Add(sub); root.Add(new File(\"b.txt\", 50));",
+        "assertCode": "root.GetSize() == 150",
+        "expectedMessage": "Should recursively sum"
+      }
+    ]
+  },
+  {
+    "id": "comp-005b",
+    "title": "Composite with Operations",
+    "description": "Add Find, Delete, and GetPath operations to the file system composite.",
+    "category": "Composition",
+    "difficulty": 4,
+    "starterCode": "public interface IFileSystemItem { string Name { get; } long GetSize(); IFileSystemItem? Parent { get; set; } }\n\npublic class File : IFileSystemItem\n{\n    public string Name { get; }\n    public IFileSystemItem? Parent { get; set; }\n    private readonly long _size;\n    public File(string name, long size) { Name = name; _size = size; }\n    public long GetSize() => _size;\n}\n\n// Extend Directory to have:\n// - IFileSystemItem? Find(string name) - searches recursively\n// - bool Delete(string name) - removes item by name\n// - string GetPath() - returns path like /root/sub/file.txt\n",
+    "solution": "public interface IFileSystemItem { string Name { get; } long GetSize(); IFileSystemItem? Parent { get; set; } }\n\npublic class File : IFileSystemItem\n{\n    public string Name { get; }\n    public IFileSystemItem? Parent { get; set; }\n    private readonly long _size;\n    public File(string name, long size) { Name = name; _size = size; }\n    public long GetSize() => _size;\n\n    public string GetPath()\n    {\n        var parts = new List<string> { Name };\n        var current = Parent;\n        while (current != null)\n        {\n            parts.Insert(0, current.Name);\n            current = current.Parent;\n        }\n        return \"/\" + string.Join(\"/\", parts);\n    }\n}\n\npublic class Directory : IFileSystemItem\n{\n    private readonly List<IFileSystemItem> _items = new();\n    public string Name { get; }\n    public IFileSystemItem? Parent { get; set; }\n\n    public Directory(string name) => Name = name;\n\n    public void Add(IFileSystemItem item)\n    {\n        item.Parent = this;\n        _items.Add(item);\n    }\n\n    public long GetSize() => _items.Sum(i => i.GetSize());\n\n    public IFileSystemItem? Find(string name)\n    {\n        foreach (var item in _items)\n        {\n            if (item.Name == name) return item;\n            if (item is Directory dir)\n            {\n                var found = dir.Find(name);\n                if (found != null) return found;\n            }\n        }\n        return null;\n    }\n\n    public bool Delete(string name)\n    {\n        var item = _items.FirstOrDefault(i => i.Name == name);\n        if (item != null) { _items.Remove(item); return true; }\n        return _items.OfType<Directory>().Any(d => d.Delete(name));\n    }\n\n    public string GetPath()\n    {\n        var parts = new List<string> { Name };\n        var current = Parent;\n        while (current != null)\n        {\n            parts.Insert(0, current.Name);\n            current = current.Parent;\n        }\n        return \"/\" + string.Join(\"/\", parts);\n    }\n}",
+    "hints": [
+      "Recursive search checks each item and subdirectories",
+      "Parent reference enables building full path"
+    ],
+    "structureTests": [
+      {
+        "name": "Find exists",
+        "type": "MethodExists",
+        "targetType": "Directory",
+        "memberName": "Find",
+        "assertions": {}
+      },
+      {
+        "name": "Delete exists",
+        "type": "MethodExists",
+        "targetType": "Directory",
+        "memberName": "Delete",
+        "assertions": {}
+      }
+    ],
+    "testCases": [
+      {
+        "name": "Find works recursively",
+        "setupCode": "var root = new Directory(\"root\"); var sub = new Directory(\"sub\"); sub.Add(new File(\"target.txt\", 100)); root.Add(sub);",
+        "assertCode": "root.Find(\"target.txt\")?.Name == \"target.txt\"",
+        "expectedMessage": "Should find nested file"
+      },
+      {
+        "name": "Delete removes item",
+        "setupCode": "var root = new Directory(\"root\"); root.Add(new File(\"a.txt\", 100)); root.Delete(\"a.txt\");",
+        "assertCode": "root.Find(\"a.txt\") == null",
+        "expectedMessage": "Should remove the file"
+      }
+    ]
+  }
+]
